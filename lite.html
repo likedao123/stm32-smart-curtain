@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>STM32 智能窗帘控制系统（精简低成本版 V2.0-Lite · 约¥32）— 电路图与元件配置</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #f0fdfa;
+      --primary-fg: #ffffff;
+      --save-bg: #ecfdf5;
+      --save-border: #10b981;
+      --save-fg: #065f46;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-fg: #92400e;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.04);
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    }
+    html.dark {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #263349;
+      --border-strong: #3b4c6b;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #14b8a6;
+      --primary-hover: #2dd4bf;
+      --primary-soft: rgba(20, 184, 166, 0.14);
+      --primary-fg: #042f2e;
+      --save-bg: rgba(16, 185, 129, 0.12);
+      --save-border: #059669;
+      --save-fg: #6ee7b7;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: #d97706;
+      --warn-fg: #fcd34d;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--fg);
+      font-family: var(--sans); font-size: 14px; line-height: 1.55;
+      overflow-x: hidden; -webkit-font-smoothing: antialiased;
+    }
+    .container { width: 100%; max-width: 1520px; margin: 0 auto; padding: 16px; }
+    @media (max-width: 640px) { .container { padding: 10px; } }
+
+    .hero {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .badge {
+      display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--muted);
+    }
+    .badge.primary { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
+    .badge.save { background: var(--save-bg); border-color: var(--save-border); color: var(--save-fg); }
+    .hero h1 { margin: 8px 0 4px; font-size: clamp(18px, 2.3vw, 22px); font-weight: 800; line-height: 1.3; }
+    .hero p { margin: 0; font-size: 12.5px; color: var(--muted); }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 7px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+      font-family: inherit; text-decoration: none;
+      border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--fg);
+      cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--primary); color: var(--primary); }
+    .btn.primary { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
+    .btn.primary:hover { background: var(--primary-hover); color: var(--primary-fg); }
+    .btn.sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+    .btn.active { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
+
+    .kpi-strip {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 820px) { .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 11px; padding: 12px 15px; box-shadow: var(--shadow);
+    }
+    .kpi .kl { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi .kv { font-size: 20px; font-weight: 800; margin-top: 2px; font-family: var(--mono); color: var(--primary); }
+    .kpi .ks { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .tabs {
+      display: flex; gap: 8px; margin-top: 14px; overflow-x: auto; padding-bottom: 4px;
+    }
+    .tab-btn {
+      padding: 9px 15px; border-radius: 10px; font-size: 13px; font-weight: 700;
+      font-family: inherit; border: 1px solid var(--border); background: var(--surface);
+      color: var(--muted); cursor: pointer; white-space: nowrap; transition: all 0.15s ease; box-shadow: var(--shadow);
+    }
+    .tab-btn:hover { border-color: var(--primary); color: var(--fg); }
+    .tab-btn.active { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
+
+    .panel { margin-top: 12px; }
+    .hidden { display: none !important; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+
+    .toolbar {
+      padding: 10px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .toolbar-label { font-size: 12px; font-weight: 600; color: var(--muted); margin-right: 2px; }
+
+    .sch-grid {
+      margin-top: 12px; display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 12px; align-items: start;
+    }
+    @media (max-width: 1080px) { .sch-grid { grid-template-columns: 1fr; } }
+    .sch-card { overflow: hidden; display: flex; flex-direction: column; }
+    .sch-canvas-wrap {
+      position: relative; width: 100%; height: 620px; overflow: hidden;
+      cursor: grab; user-select: none; touch-action: none; background: #fcfcf8;
+    }
+    @media (max-width: 640px) { .sch-canvas-wrap { height: 340px; } }
+    .sch-canvas-wrap.dragging { cursor: grabbing; }
+    .sch-canvas-wrap.dark-sheet { background: #111827; }
+    .sch-block { cursor: pointer; }
+    .sch-block:hover .block-frame { stroke-width: 2.5; }
+    .sch-comp { cursor: pointer; }
+    .sch-comp:hover { filter: drop-shadow(0 0 4px #0f766e); }
+
+    .sch-footer {
+      padding: 9px 14px; border-top: 1px solid var(--border); background: var(--surface-2);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+      font-size: 12px; color: var(--muted);
+    }
+    .inspector { padding: 16px; max-height: 660px; overflow-y: auto; }
+    .insp-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .insp-head h2 { margin: 0; font-size: 14.5px; font-weight: 800; }
+    .insp-box {
+      padding: 10px 12px; border-radius: 9px; background: var(--surface-2);
+      border: 1px solid var(--border); margin-bottom: 8px; font-size: 12.5px;
+    }
+    .insp-box.highlight { border-color: var(--primary); background: var(--primary-soft); }
+    .insp-k { font-weight: 700; color: var(--fg); margin-bottom: 2px; }
+    .insp-v { color: var(--muted); }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; }
+    thead th {
+      background: var(--surface-2); padding: 10px 11px; font-weight: 700;
+      border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    tbody td { padding: 8.5px 11px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--primary-soft); }
+    .mono { font-family: var(--mono); }
+    .pill {
+      display: inline-block; padding: 2px 7px; border-radius: 5px;
+      font-family: var(--mono); font-size: 11px; font-weight: 700; color: #fff; white-space: nowrap;
+    }
+    .input, .select {
+      padding: 7px 11px; border-radius: 8px; border: 1px solid var(--border-strong);
+      background: var(--surface-2); color: var(--fg); font-size: 12.5px; font-family: inherit; outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--primary); }
+    .callout {
+      padding: 13px 16px; border-radius: 10px; margin-bottom: 12px; font-size: 13px;
+      border-left: 4px solid var(--save-border); background: var(--save-bg); color: var(--save-fg);
+    }
+    .callout.warn {
+      border-left-color: var(--warn-border); background: var(--warn-bg); color: var(--warn-fg);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+    .pad-card { padding: 18px 20px; }
+    .pad-card h3 { margin: 0 0 10px; font-size: 15px; font-weight: 800; }
+    .pad-card ul, .pad-card ol { margin: 6px 0 0; padding-left: 20px; color: var(--muted); font-size: 13px; }
+    .pad-card li { margin-bottom: 6px; }
+    .pad-card strong { color: var(--fg); }
+
+    .sch-card.fullscreen { position: fixed; inset: 10px; z-index: 60; height: calc(100vh - 20px); }
+    .sch-card.fullscreen .sch-canvas-wrap { flex: 1; height: auto; }
+
+    footer { margin: 20px 0 8px; text-align: center; font-size: 12px; color: var(--muted); }
+    @media print {
+      .hero-actions, .tabs, .toolbar { display: none !important; }
+      .panel.hidden { display: block !important; page-break-before: always; }
+      .sch-grid { grid-template-columns: 1fr !important; }
+      .sch-canvas-wrap { height: 480px !important; }
+      body { background: #fff !important; }
+      .card { box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Hero -->
+    <header class="hero">
+      <div style="min-width:0; max-width:100%; flex:1 1 260px;">
+        <div class="badges">
+          <span class="badge primary">V2.0-Lite 精简低成本版</span>
+          <span class="badge save">BOM 约 ¥32.2（直降 72%）</span>
+          <span class="badge">5V 手机充电器直供</span>
+          <span class="badge">单文件离线直开</span>
+        </div>
+        <h1>STM32 智能窗帘控制系统（精简低成本版）— 电路原理图与元件配置</h1>
+        <p>采用「5V USB直供 + STM32F103C8T6 + ULN2003A + 28BYJ-48步进电机 + 光敏电阻ADC + 红外遥控 + OLED」，元器件减少 56%，适合毕业设计/课程设计与低成本打样</p>
+      </div>
+      <div class="hero-actions">
+        <a href="index.html" class="btn">查看原高配版 (V1.0)</a>
+        <button id="btnPrint" class="btn primary">打印 / 导出 PDF</button>
+        <button id="btnExportSVG" class="btn">导出 SVG 原理图</button>
+        <button id="btnExportCSV" class="btn">导出 BOM (CSV)</button>
+        <button id="btnTheme" class="btn">深色模式</button>
+      </div>
+    </header>
+
+    <!-- Cost Summary KPI Strip -->
+    <div class="kpi-strip">
+      <div class="kpi">
+        <div class="kl">整机物料成本（含OLED）</div>
+        <div class="kv">≈ ¥32.2</div>
+        <div class="ks">原高配版约 ¥115，直省 ¥83+</div>
+      </div>
+      <div class="kpi">
+        <div class="kl">极致无屏版（改用LED）</div>
+        <div class="kv">≈ ¥23.2</div>
+        <div class="ks">拔掉 0.96" OLED 再省 ¥9</div>
+      </div>
+      <div class="kpi">
+        <div class="kl">精简后元器件规模</div>
+        <div class="kv">24类 / 55颗</div>
+        <div class="ks">相比原版 124 颗减少 56%</div>
+      </div>
+      <div class="kpi">
+        <div class="kl">供电方式简化</div>
+        <div class="kv">纯 5V USB-C</div>
+        <div class="ks">砍掉 12V 电源与 Buck 降压级</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <nav class="tabs">
+      <button data-tab="schematic" class="tab-btn active">1. 精简版电路原理图 (5大模块)</button>
+      <button data-tab="compare" class="tab-btn">2. 降本对比：高配版 vs 精简版</button>
+      <button data-tab="bom" class="tab-btn">3. 精简版元器件配置与报价表 (BOM)</button>
+      <button data-tab="pins" class="tab-btn">4. STM32 精简引脚表 & 焊接指南</button>
+    </nav>
+
+    <!-- TAB 1: SCHEMATIC -->
+    <section id="tab-schematic" class="panel">
+      <div class="card toolbar">
+        <div class="toolbar-group">
+          <span class="toolbar-label">模块聚焦:</span>
+          <button data-focus="all" class="btn sm active focus-btn">总览全图</button>
+          <button data-focus="pwr" class="btn sm focus-btn">1. 5V→3.3V单级电源</button>
+          <button data-focus="mcu" class="btn sm focus-btn">2. STM32最小系统</button>
+          <button data-focus="mot" class="btn sm focus-btn">3. ULN2003A电机与限位</button>
+          <button data-focus="sen" class="btn sm focus-btn">4. 光敏ADC与无线扩展口</button>
+          <button data-focus="hmi" class="btn sm focus-btn">5. OLED/红外/3键/蜂鸣</button>
+        </div>
+        <div class="toolbar-group">
+          <button id="btnPaperMode" class="btn sm">经典白底图纸</button>
+          <button id="btnZoomOut" class="btn sm mono">−</button>
+          <span id="zoomLabel" class="mono" style="font-size:12px; color:var(--muted); min-width:42px; text-align:center;">100%</span>
+          <button id="btnZoomIn" class="btn sm mono">+</button>
+          <button id="btnZoomReset" class="btn sm">适配窗口</button>
+          <button id="btnFullscreen" class="btn sm">全屏看图</button>
+        </div>
+      </div>
+
+      <div class="sch-grid">
+        <div id="schCard" class="card sch-card">
+          <div id="schWrap" class="sch-canvas-wrap">
+            <svg id="schSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1840 1200" width="100%" height="100%" style="display:block;">
+              <g id="viewport"></g>
+            </svg>
+          </div>
+          <div class="sch-footer">
+            <span>操作：滚轮/双指缩放 · 拖拽平移 · 点击图中任意芯片/元件查看右侧配置与单价</span>
+            <span class="mono">图号: SC-STM32-V2.0-Lite (1840×1200) | 电源域: +5V / +3.3V</span>
+          </div>
+        </div>
+
+        <aside class="card inspector">
+          <div class="insp-head">
+            <h2>元件与降本配置检查器</h2>
+            <span id="inspBadge" class="badge save">精简版概览</span>
+          </div>
+          <div id="inspectorBody"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: COST COMPARISON -->
+    <section id="tab-compare" class="panel hidden">
+      <div class="callout">
+        <strong>降本核心思路：</strong> 完整保留“光控自动开合 + 步进精准定位 + 双限位急停 + 无线红外遥控 + 按键手动 + OLED 显示 + 蜂鸣提示”全部智能窗帘演示与实用功能，只砍掉高成本工业大功率件与冗余模块，同时<strong>保留 4 脚串口扩展口</strong>方便以后低成本升级蓝牙/Wi-Fi！
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>功能子系统</th>
+              <th>原高配版 (V1.0 · 约¥115)</th>
+              <th>精简低成本版 (V2.0-Lite · 约¥32)</th>
+              <th>节省金额</th>
+              <th>功能影响与工程评估</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>电源管理级</strong></td>
+              <td>DC 12V/2A适配器 + LM2596S Buck + 33µH电感 + TVS + AMS1117（约¥24）</td>
+              <td><strong>手机 5V USB-C 充电头直供 + 1颗 AMS1117-3.3</strong> + 1A自恢复保险（约¥1.5）</td>
+              <td class="mono" style="color:#059669; font-weight:800;">−¥22.5</td>
+              <td>人人都有 5V 充电器/充电宝，少焊 15+ 颗大体积电源件，零开关电源干扰。</td>
+            </tr>
+            <tr>
+              <td><strong>电机与驱动</strong></td>
+              <td>A4988 驱动模块 + 42 步进电机 17HS4401（约¥40）</td>
+              <td><strong>ULN2003A (SOP-16) + 5V 28BYJ-48 减速步进电机</strong>（约¥6.0）</td>
+              <td class="mono" style="color:#059669; font-weight:800;">−¥34.0</td>
+              <td>28BYJ-48 自带 1:64 减速箱、4096 步/圈，轻松拉动桌面/窗纱模型，直插不改线！</td>
+            </tr>
+            <tr>
+              <td><strong>光照检测</strong></td>
+              <td>BH1750FVI (GY-302) 数字 I2C 模块（约¥7）</td>
+              <td><strong>GL5528 光敏电阻 + 10kΩ 分压</strong>直连 STM32 PA0 ADC（约¥0.2）</td>
+              <td class="mono" style="color:#059669; font-weight:800;">−¥6.8</td>
+              <td>同样实现天亮自动开、强光防晒、夜晚关帘，省掉整条 I2C2 总线。</td>
+            </tr>
+            <tr>
+              <td><strong>下载与调试</strong></td>
+              <td>CH340C 串口芯片 + SWD 双下载（约¥4.5）</td>
+              <td><strong>仅保留 4Pin SWD 接口</strong>（用 ST-Link 烧录调试，¥0.2）</td>
+              <td class="mono" style="color:#059669; font-weight:800;">−¥4.3</td>
+              <td>USB-C 仅作纯 5V 供电，大幅缩小 PCB 面积并省去串口驱动折腾。</td>
+            </tr>
+            <tr>
+              <td><strong>无线遥控</strong></td>
+              <td>ESP-01S Wi-Fi + VS1838B 红外（约¥13）</td>
+              <td><strong>保留 VS1838B 红外遥控 (¥3.5)</strong> + 预留 4P 串口座 <code>J_EXT</code></td>
+              <td class="mono" style="color:#059669; font-weight:800;">−¥9.5</td>
+              <td>开箱即用无线遥控开关/切模式，无需配网与云服务器；需要 APP 时插蓝牙/Wi-Fi 即可。</td>
+            </tr>
+            <tr>
+              <td><strong>温湿/雨滴/RTC电池</strong></td>
+              <td>DHT11 + YL-83/LM393 + 32.768kHz + CR1220 + BAT54C（约¥14）</td>
+              <td><strong>砍掉非必需模块</strong>，定时功能改用 STM32 内部 SysTick/TIM 软件计时</td>
+              <td class="mono" style="color:#059669; font-weight:800;">−¥14.0</td>
+              <td>省掉 20+ 颗外围阻容，焊接与写代码难度直降一半！</td>
+            </tr>
+            <tr>
+              <td><strong>按键与限位上拉</strong></td>
+              <td>外置 10kΩ 上拉电阻 × 6 + 1kΩ 串联 × 2</td>
+              <td><strong>直接启用 STM32 芯片内部上拉 (GPIO_Mode_IPU)</strong> + 100nF 消抖</td>
+              <td class="mono" style="color:#059669; font-weight:800;">省 8 颗电阻</td>
+              <td>硬件更简洁，仍保留 100nF 硬件消抖保证触发稳健。</td>
+            </tr>
+            <tr>
+              <td><strong>本地显示 (可选)</strong></td>
+              <td>0.96 寸 OLED (SSD1306, I2C1)（约¥9）</td>
+              <td><strong>默认保留 OLED (总价 ¥32.2)</strong>；若改用 2 颗 LED 指示灯总价仅 <strong>¥23.2</strong></td>
+              <td class="mono" style="color:#0284c7; font-weight:800;">可选再省 ¥9</td>
+              <td>做毕业设计/答辩推荐保留 OLED 颜值拉满；纯自用可省略。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: LITE BOM -->
+    <section id="tab-bom" class="panel hidden">
+      <div class="card toolbar" style="margin-bottom:12px;">
+        <div class="toolbar-group">
+          <span class="toolbar-label">按模块筛选:</span>
+          <select id="bomFilter" class="select">
+            <option value="all">全部 5 大精简模块</option>
+            <option value="电源管理">1. 5V→3.3V 单级电源</option>
+            <option value="STM32最小系统">2. STM32 最小系统</option>
+            <option value="电机与限位">3. ULN2003A 电机与双限位</option>
+            <option value="光敏与扩展">4. 光敏 ADC 与扩展口</option>
+            <option value="人机交互">5. OLED/红外/按键/蜂鸣器</option>
+          </select>
+          <input id="bomSearch" class="input" style="width:240px;" type="text" placeholder="搜索位号、型号或参数..." />
+        </div>
+        <div id="bomCount" class="mono" style="font-size:12.5px; color:var(--muted);"></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>模块</th>
+              <th>位号</th>
+              <th>元件名称与型号</th>
+              <th>核心参数与配置</th>
+              <th>封装</th>
+              <th style="text-align:center;">数量</th>
+              <th style="text-align:right;">参考小计</th>
+              <th>电路作用说明</th>
+            </tr>
+          </thead>
+          <tbody id="bomBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: PINS & BUILD GUIDE -->
+    <section id="tab-pins" class="panel hidden">
+      <div class="grid-2" style="margin-bottom:12px;">
+        <div class="card pad-card">
+          <h3>洞洞板 / 极简打样 3 分钟上手技巧</h3>
+          <ul>
+            <li><strong>最快免焊贴片法（预算 ¥28）</strong>：直接买一块现成的 <strong>STM32F103C8T6 蓝板/黑板核心板（约 ¥8，已焊好晶振/复位/AMS1117/USB口）</strong> + <strong>ULN2003 驱动板带 28BYJ-48 电机套装（¥6.5）</strong> + 杜邦线对接光敏电阻、红外头、OLED 和按键，甚至不用画 PCB 半小时就能跑通！</li>
+            <li><strong>画双层 PCB 打样法</strong>：嘉立创 10×10cm 以内免费打样，整板仅 24 类器件、50×70mm 即可轻松放下，单面贴片非常好焊。</li>
+            <li><strong>28BYJ-48 接线顺序（直插防错）</strong>：市面 XH2.54-5P 电机插头线序固定为 <code>红(+5V) / 橙(A) / 黄(B) / 粉(C) / 蓝(D)</code>，本原理图 <code>J4</code> 已严格按此线序排列，直接对插即可。</li>
+          </ul>
+        </div>
+        <div class="card pad-card">
+          <h3>软件核心配置要点（零踩坑）</h3>
+          <ul>
+            <li><strong>内部上拉省电阻</strong>：初始化 <code>PB0, PB1</code>（限位）和 <code>PB5, PB8, PB9</code>（按键）时务必配置为 <code>GPIO_Mode_IPU</code>（上拉输入），按下/触发为低电平。</li>
+            <li><strong>四相八拍静音驱动</strong>：依次向 <code>PB12~PB15</code> 输出 8 拍编码（<code>0x01, 0x03, 0x02, 0x06, 0x04, 0x0C, 0x08, 0x09</code>），每拍延时 <code>1.2~2.0ms</code>，电机平稳无丢步；停止后务必将 4 脚全部清零防止线圈持续发热！</li>
+            <li><strong>光敏迟滞防抖</strong>：设开帘阈值 <code>ADC &gt; 2400</code>、关帘阈值 <code>ADC &lt; 1600</code>，中间留 800 迟滞死区并连续 5 秒确认，防止云朵飘过导致窗帘反复来回抽动。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>脚号</th><th>STM32 引脚</th><th>配置模式</th><th>网络名</th><th>连接对象与功能说明</th></tr>
+          </thead>
+          <tbody id="pinBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      STM32F103C8T6 智能窗帘控制系统 — 精简低成本版 (V2.0-Lite · BOM约¥32) · 零外部依赖离线直开
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. LITE VERSION MASTER BOM (24 ITEMS / 43 PARTS / ~¥31.2)
+    // =========================================================================
+    const BOM_LITE = [
+      { mod:'电源管理', ref:'J1', name:'USB Type-C 6P 供电母座', spec:'纯供电型 6Pin (VBUS/GND/CC1/CC2)', pkg:'SMD 贴片', qty:1, price:0.4, desc:'直接用手机 5V/1A~2A 充电器或充电宝供电，省去 12V 适配器！' },
+      { mod:'电源管理', ref:'R1, R2', name:'Type-C CC下拉电阻', spec:'5.1kΩ ±1%, 1/10W', pkg:'0603', qty:2, price:0.1, desc:'确保 C-to-C 快充线与充电宝正常握手输出 5V 电压。' },
+      { mod:'电源管理', ref:'F1', name:'自恢复保险丝 PPTC', spec:'Ihold=1.0A, 6V/16V', pkg:'SMD 1206', qty:1, price:0.3, desc:'电机堵转或接线短路时自动限流保护电脑/充电头 USB 口。' },
+      { mod:'电源管理', ref:'U2', name:'线性稳压器 AMS1117-3.3', spec:'5V→3.3V, 1A, 压差1.1V', pkg:'SOT-223', qty:1, price:0.4, desc:'全板唯一稳压芯片：5V 直供步进电机和蜂鸣器，3.3V 供 STM32 和外设。' },
+      { mod:'电源管理', ref:'C1, C3', name:'储能电解/贴片电容', spec:'100µF/10V (C1), 22µF/10V (C3)', pkg:'Φ5×5 / 0805', qty:2, price:0.4, desc:'C1 稳住 5V 电机瞬态压降；C3 保证 AMS1117-3.3 稳定不自激。' },
+      { mod:'电源管理', ref:'C2, C4', name:'高频退耦陶瓷电容', spec:'100nF / 25V, X7R', pkg:'0603', qty:2, price:0.1, desc:'5V 与 3.3V 电源轨高频滤波。' },
+      { mod:'电源管理', ref:'LED1, R14', name:'电源指示灯', spec:'0805 绿LED + 1kΩ 限流电阻', pkg:'0805 / 0603', qty:2, price:0.1, desc:'直观指示 3.3V 系统电源是否上电正常。' },
+
+      { mod:'STM32最小系统', ref:'U1', name:'主控芯片 STM32F103C8T6', spec:'Cortex-M3, 72MHz, 64KB Flash, 20KB RAM', pkg:'LQFP-48', qty:1, price:6.5, desc:'核心主控（也可直接用 ¥8 现成核心板免焊最小系统）。' },
+      { mod:'STM32最小系统', ref:'Y1, C6, C7', name:'8MHz 主晶振 + 匹配电容', spec:'8.000MHz 无源晶振 + 20pF NP0 × 2', pkg:'3225 / 0603', qty:3, price:0.6, desc:'经内部 PLL 9 倍频至 72MHz 系统主频（省去 32.768kHz 与纽扣电池）。' },
+      { mod:'STM32最小系统', ref:'R3, C8, SW1', name:'硬件复位电路', spec:'10kΩ + 100nF + 6×6mm 复位按键', pkg:'0603 / SMD', qty:3, price:0.3, desc:'上电自动延时复位与手动按键复位。' },
+      { mod:'STM32最小系统', ref:'R5, R6', name:'BOOT0/BOOT1 下拉电阻', spec:'10kΩ ±1%, 1/10W', pkg:'0603', qty:2, price:0.1, desc:'固化从内部 Flash 正常启动运行。' },
+      { mod:'STM32最小系统', ref:'C11~C14', name:'MCU 电源退耦电容', spec:'100nF / 25V, X7R', pkg:'0603', qty:4, price:0.2, desc:'紧贴 VDD1~3 与 VDDA 引脚滤除数字开关噪声。' },
+      { mod:'STM32最小系统', ref:'LED2, R7', name:'系统运行指示灯', spec:'0805 蓝LED + 1kΩ 限流电阻', pkg:'0805 / 0603', qty:2, price:0.1, desc:'接 PC13，1.3mA 安全灌电流闪烁提示程序正常。' },
+      { mod:'STM32最小系统', ref:'J2', name:'SWD 下载仿真接口', spec:'4Pin 2.54mm 排针 (3V3/SWDIO/SWCLK/GND)', pkg:'XH2.54-4P', qty:1, price:0.2, desc:'直接连接 ST-Link 烧录与仿真调试，省去 CH340C 串口芯片。' },
+
+      { mod:'电机与限位', ref:'U3', name:'达林顿驱动芯片 ULN2003A', spec:'7路达林顿阵列, 50V/500mA, 内置续流二极管', pkg:'SOP-16 / DIP-16', qty:1, price:0.5, desc:'3.3V GPIO 直接驱动，COM 脚接 +5V 即自动启用片内续流保护，极致省钱稳定！' },
+      { mod:'电机与限位', ref:'J4 + 电机', name:'28BYJ-48 5V 步进电机 + 5P插座', spec:'5V 四相五线, 1:64减速, 4096步/圈, XH2.54-5P', pkg:'XH2.54-5P', qty:1, price:5.5, desc:'自带减速箱高性价比步进电机，支持 0%~100% 精准定位，原装插头直插 J4！' },
+      { mod:'电机与限位', ref:'J5, J6', name:'全开/全关双行程限位开关', spec:'XH2.54-2P × 2 + KW12-3 微动开关 × 2', pkg:'XH2.54-2P', qty:2, price:1.6, desc:'安装于导轨两端，提供机械归零与防过卷急停（启用 STM32 内部上拉省电阻）。' },
+      { mod:'电机与限位', ref:'C16, C17', name:'限位硬件消抖电容', spec:'100nF / 25V, X7R', pkg:'0603', qty:2, price:0.1, desc:'与片内上拉电阻组成消抖滤波，防止微动触点弹跳误触发。' },
+
+      { mod:'光敏与扩展', ref:'LDR1, R4, C10', name:'光敏电阻光照采集电路', spec:'GL5528 光敏电阻 + 10kΩ 分压 + 100nF 滤波', pkg:'DIP-2 / 0603', qty:3, price:0.3, desc:'替代 ¥7 的 BH1750，直连 PA0 (ADC1_IN0) 实现天亮自动开、夜晚/强光自动关！' },
+      { mod:'光敏与扩展', ref:'J3', name:'无线升级预留扩展口 (USART2)', spec:'4Pin 2.54mm 排针 (3V3/TX2/RX2/GND)', pkg:'XH2.54-4P', qty:1, price:0.2, desc:'不焊芯片零成本，未来随时插上 HC-05 蓝牙或 ESP-01S Wi-Fi 即可升级手机控制！' },
+
+      { mod:'人机交互', ref:'J7, R10, R11', name:'0.96寸 OLED (SSD1306) + 上拉', spec:'128×64 I2C (0x3C) + 4.7kΩ × 2', pkg:'4P 排母 / 0603', qty:3, price:9.0, desc:'显示开合百分比、光照度、模式（【极致省钱选项】可不装此屏，整机直降到 ¥23.2）。' },
+      { mod:'人机交互', ref:'U4, R8, R9, C15', name:'VS1838B 红外接收 + 配迷你遥控器', spec:'38kHz 接收头 + 100Ω + 10kΩ + 47µF 滤波', pkg:'DIP-3 / 0603', qty:4, price:3.5, desc:'低成本实现 8~10m 无线遥控开关/暂停/切换模式；100Ω+47µF 彻底防电机干扰！' },
+      { mod:'人机交互', ref:'BZ1, Q1, D1, R12, R13', name:'5V 有源蜂鸣器驱动报警', spec:'5V蜂鸣器 + S8050 + 1N4148 + 1kΩ + 10kΩ', pkg:'Φ12 / SOT-23', qty:5, price:1.0, desc:'按键反馈、限位到达及模式切换提示音，带续流保护与防复位乱响下拉。' },
+      { mod:'人机交互', ref:'SW2~SW4, C18~C20', name:'3路独立按键 + 消抖电容', spec:'6×6mm 轻触按键×3 (开/关/模式) + 100nF×3', pkg:'SMD / 0603', qty:6, price:0.7, desc:'启用 STM32 内部上拉，极简实现手动开、手动关及自动/手动模式一键切换。' }
+    ];
+
+    const PIN_LITE = [
+      { n:'1, 9, 24, 36, 48', pin:'VBAT / VDDA / VDD1~3', mode:'供电 +3.3V', net:'+3.3V', cat:'pwr', desc:'统一接 AMS1117-3.3 输出，各配 100nF 退耦电容 C11~C14' },
+      { n:'8, 23, 35, 47',    pin:'VSSA / VSS1~3',        mode:'公共地',     net:'GND',   cat:'pwr', desc:'系统公共地' },
+      { n:'2',    pin:'PC13',      mode:'GPIO_Out_PP',   net:'LED_SYS',     cat:'hmi', desc:'运行心跳蓝灯 LED2 (1kΩ 限流 1.3mA)' },
+      { n:'5, 6', pin:'PD0, PD1',  mode:'HSE_IN / OUT',  net:'HSE_8MHz',    cat:'clk', desc:'8MHz 主晶振 Y1 + 20pF × 2 (PLL×9=72MHz)' },
+      { n:'7',    pin:'NRST',      mode:'RESET',         net:'NRST',        cat:'clk', desc:'10kΩ 上拉 + 100nF + SW1 复位按键' },
+      { n:'10',   pin:'PA0',       mode:'ADC1_IN0',      net:'LUX_ADC',     cat:'sen', desc:'GL5528 光敏电阻分压输入（光越强电压越高）' },
+      { n:'12,13',pin:'PA2, PA3',  mode:'USART2_TX/RX',  net:'EXT_TX / RX', cat:'com', desc:'预留 4P 扩展口 J3（未来插蓝牙/Wi-Fi 模块）' },
+      { n:'16',   pin:'PA6',       mode:'TIM3_CH1',      net:'IR_RX',       cat:'hmi', desc:'VS1838B 38kHz 红外接收输入捕获解码 NEC' },
+      { n:'17',   pin:'PA7',       mode:'GPIO_Out_PP',   net:'BUZZER_CTRL', cat:'hmi', desc:'经 S8050 NPN 驱动 5V 有源蜂鸣器 BZ1' },
+      { n:'18,19',pin:'PB0, PB1',  mode:'GPIO_IPU/EXTI', net:'LIM_O / LIM_C',cat:'mot',desc:'全开/全关双限位开关（片内上拉 + 100nF 消抖）' },
+      { n:'20,44',pin:'PB2, BOOT0',mode:'启动配置',       net:'GND (10kΩ)',  cat:'clk', desc:'各经 10kΩ 下拉至 GND，默认内部 Flash 启动' },
+      { n:'25~28',pin:'PB12~PB15', mode:'GPIO_Out_PP',   net:'MOT_IN1~IN4', cat:'mot', desc:'接 ULN2003A IN1~IN4，四相八拍驱动 28BYJ-48' },
+      { n:'34,37',pin:'PA13, PA14',mode:'SWDIO / SWCLK', net:'SWD',         cat:'com', desc:'接 J2 4P 烧录口（ST-Link 仿真下载）' },
+      { n:'41,45,46',pin:'PB5,PB8,PB9',mode:'GPIO_IPU',  net:'KEY_O/C/M',   cat:'hmi', desc:'开/关/自动模式切换 3 键（片内上拉 + 100nF）' },
+      { n:'42,43',pin:'PB6, PB7',  mode:'I2C1_SCL/SDA',  net:'OLED_SCL/SDA',cat:'com', desc:'接 0.96 寸 OLED 显示屏（4.7kΩ 上拉，0x3C）' }
+    ];
+
+    const MOD_INFO = {
+      all: {
+        badge: '精简版总览 · ≈¥32',
+        title: 'STM32 极简低成本智能窗帘架构 (V2.0-Lite)',
+        summary: '砍掉 12V 电源/Buck、42电机/A4988、CH340C、BH1750、Wi-Fi、温湿与雨滴模块，用 5V 手机充电头 + ULN2003A + 28BYJ-48 + 光敏电阻 + 红外遥控实现完整智能窗帘控制！',
+        specs: [
+          ['整机成本', '含 0.96" OLED 约 ¥32.2；去掉 OLED 改用 LED 指示仅 ¥23.2（降本 72%~80%）'],
+          ['5V 单级供电', 'USB Type-C 5V 输入 → 1颗 AMS1117-3.3 降压，无需 12V 适配器与开关电源'],
+          ['ULN2003A 电机', '直接驱动 5V 28BYJ-48 减速步进电机（4096步/圈），内置续流二极管，直插原装 5P 口'],
+          ['光敏 + 红外', 'GL5528 (¥0.1) 实现自动光控；VS1838B (¥3.5含遥控器) 实现无线遥控；预留 J3 随时扩展 Wi-Fi/蓝牙']
+        ],
+        tips: '点击原理图中的任意芯片或元件，右侧将实时显示该元件的精简配置参数与参考单价！'
+      },
+      pwr: {
+        badge: '模块 1 · 单级电源',
+        title: 'USB Type-C 5V 直供 + AMS1117-3.3 极简电源',
+        summary: '彻底省去 12V 电源适配器与 LM2596S 开关降压电路，用手机 5V 充电器即可运行整套系统。',
+        specs: [
+          ['Type-C 6P 供电口', '仅需 6 脚纯供电母座 + 2颗 5.1kΩ CC 下拉电阻，完美兼容 C-to-C 线与充电宝'],
+          ['过流自恢复保险', '1A PPTC (F1) 防止步进电机堵转或接线短路损坏 USB 供电口'],
+          ['+5V / +3.3V 双轨', '+5V 专供 28BYJ-48 步进电机与 5V 蜂鸣器；AMS1117-3.3 压差仅 1.7V 几乎不发热']
+        ],
+        tips: 'C1 (100µF) 紧贴步进电机供电端，可有效吸收 28BYJ-48 换相瞬间的电流波动，避免 STM32 复位。'
+      },
+      mcu: {
+        badge: '模块 2 · 最小系统',
+        title: 'STM32F103C8T6 极简最小系统 + SWD 接口',
+        summary: '精简掉 32.768kHz 晶振、CR1220 电池、BAT54C、VDDA 磁珠和 CH340C 串口芯片，保留最稳健的 72MHz 主控与 SWD 仿真烧录口。',
+        specs: [
+          ['8MHz HSE + 复位', 'Y1 (8MHz) + 20pF×2 保障 72MHz 精准时序；R3/C8/SW1 构成硬件复位'],
+          ['仅留 SWD 下载口', 'J2 4P 排针接 ST-Link 烧录调试，省去 CH340C 及驱动安装麻烦'],
+          ['利用片内上拉', '按键与限位全部开启 STM32 内部上拉 (GPIO_Mode_IPU)，省掉 5 颗外部电阻']
+        ],
+        tips: '如果不想自己焊 LQFP-48 贴片芯片，直接花 ¥8 买一块现成的 STM32F103C8T6 最小系统核心板即可替代整个模块 1 和模块 2！'
+      },
+      mot: {
+        badge: '模块 3 · 电机与限位',
+        title: 'ULN2003A + 5V 28BYJ-48 步进电机 + 双限位',
+        summary: '性价比最高的步进执行方案（总成本仅 ¥6），自带 1:64 减速箱与自锁保持力，配合双微动限位实现 0%~100% 精准定位。',
+        specs: [
+          ['ULN2003A 直驱', '内部集成 2.7kΩ 基极电阻与续流二极管（COM 脚接 +5V），3.3V GPIO 可完美饱和驱动'],
+          ['原装 5P 插头直插', 'J4 引脚严格按 28BYJ-48 线序（1:+5V红, 2:橙, 3:黄, 4:粉, 5:蓝）排列，无需改线'],
+          ['停止断电防发热', '窗帘到位停机后，软件务必将 PB12~PB15 全部写 0，待机零电流不发烫']
+        ],
+        tips: '限位开关 J5/J6 仅需并联 100nF 消抖电容，配合 STM32 内部上拉电阻即可可靠触发外部中断急停。'
+      },
+      sen: {
+        badge: '模块 4 · 光敏与扩展',
+        title: 'GL5528 光敏电阻 ADC 采集 + 无线预留口',
+        summary: '用 ¥0.1 的光敏电阻替代 ¥7 的 BH1750 模块，同时免费预留 4P 串口座支持未来随时插接蓝牙/Wi-Fi 模块。',
+        specs: [
+          ['正相关分压接法', 'GL5528 接上臂 (+3.3V)，R4 (10kΩ) 接下臂 (GND)：光线越强→阻值越小→PA0 电压越高'],
+          ['抗抖动滤波', '并联 C10 (100nF) 硬件低通滤波，软件再加迟滞区间（开>2400 / 关<1600）防止云影误动作'],
+          ['预留 J3 扩展口', '引出 USART2 (PA2/PA3) + 3.3V + GND，以后想加手机 APP 控制直接插 HC-05 或 ESP-01S']
+        ],
+        tips: 'GL5528 在室内自然光下阻值约 5~20kΩ，与 10kΩ 下拉电阻分压后正好落在 ADC 中段灵敏度最高的区间！'
+      },
+      hmi: {
+        badge: '模块 5 · 人机交互',
+        title: 'OLED 显示 + 红外遥控 + 3 按键 + 5V 蜂鸣器',
+        summary: '保留完整的本地与无线交互体验：遥控器远距操作、物理按键手动/自动切换、屏幕实时状态与声音提示。',
+        specs: [
+          ['VS1838B 红外抗干扰', '必留 R8 (100Ω) + C15 (47µF) 电源 RC 滤波（成本 ¥0.1），杜绝步进电机干扰红外接收'],
+          ['0.96" OLED (可选)', '挂接 I2C1 (PB6/PB7, 0x3C)；若极致控成本可省略，整机压至 ¥23.2'],
+          ['5V 蜂鸣器保护', 'PA7→1kΩ→S8050 驱动，保留 10kΩ 基极下拉防上电误响及 1N4148 反向续流']
+        ],
+        tips: '3 路按键（开/关/自动切换）均使用 STM32 内部上拉，外部仅并 100nF 消抖电容即可。'
+      }
+    };
+
+    // =========================================================================
+    // 2. CRISP 5-BLOCK EDA SCHEMATIC GENERATOR (1840 × 1200)
+    // =========================================================================
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    let isClassicPaper = true;
+
+    function getColors() {
+      return isClassicPaper ? {
+        bg:'#fcfcf8', grid:'#ecece2', border:'#1e293b', blockBg:'#ffffff', blockStroke:'#94a3b8',
+        titleBg:'#0f4c5c', titleTxt:'#ffffff', wire:'#0f766e', pwr:'#dc2626', gnd:'#334155',
+        icFill:'#fef9c3', icStroke:'#991b1b', comp:'#1e3a8a', ref:'#b91c1c', val:'#1d4ed8',
+        pin:'#0f172a', pnum:'#64748b', netBg:'#e0f2fe', netStroke:'#0284c7', netTxt:'#0369a1',
+        muted:'#475569', stampBg:'#f8fafc'
+      } : {
+        bg:'#0f172a', grid:'#1e293b', border:'#94a3b8', blockBg:'#111827', blockStroke:'#334155',
+        titleBg:'#0f766e', titleTxt:'#ffffff', wire:'#2dd4bf', pwr:'#f87171', gnd:'#94a3b8',
+        icFill:'#1e293b', icStroke:'#f59e0b', comp:'#60a5fa', ref:'#fb923c', val:'#38bdf8',
+        pin:'#f1f5f9', pnum:'#94a3b8', netBg:'#0c4a6e', netStroke:'#38bdf8', netTxt:'#bae6fd',
+        muted:'#94a3b8', stampBg:'#1e293b'
+      };
+    }
+
+    function el(tag, attrs = {}, text = null) {
+      const n = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) if (v != null) n.setAttribute(k, String(v));
+      if (text !== null) n.textContent = text;
+      return n;
+    }
+
+    function buildSchematic() {
+      const C = getColors();
+      const vp = document.getElementById('viewport');
+      vp.innerHTML = '';
+
+      vp.appendChild(el('rect', { x:0, y:0, width:1840, height:1200, fill:C.bg }));
+      const gg = el('g', { stroke:C.grid, 'stroke-width':0.8 });
+      for (let x=40; x<1840; x+=40) gg.appendChild(el('line', { x1:x, y1:20, x2:x, y2:1180 }));
+      for (let y=40; y<1200; y+=40) gg.appendChild(el('line', { x1:20, y1:y, x2:1820, y2:y }));
+      vp.appendChild(gg);
+      vp.appendChild(el('rect', { x:14, y:14, width:1812, height:1172, fill:'none', stroke:C.border, 'stroke-width':2.4 }));
+      vp.appendChild(el('rect', { x:22, y:22, width:1796, height:1156, fill:'none', stroke:C.border, 'stroke-width':1 }));
+
+      const wire = (p, pts, t='sig') => {
+        const s = t==='pwr'?C.pwr:t==='gnd'?C.gnd:C.wire;
+        p.appendChild(el('path', { d:pts.map((pt,i)=>`${i?'L':'M'}${pt[0]},${pt[1]}`).join(' '), fill:'none', stroke:s, 'stroke-width':t==='pwr'?2.4:1.8, 'stroke-linecap':'round', 'stroke-linejoin':'round' }));
+      };
+      const dot = (p, x, y, t='sig') => p.appendChild(el('circle', { cx:x, cy:y, r:3.4, fill:t==='pwr'?C.pwr:t==='gnd'?C.gnd:C.wire }));
+      const gnd = (p, x, y) => {
+        const g = el('g', { stroke:C.gnd, 'stroke-width':2, 'stroke-linecap':'round' });
+        g.appendChild(el('line', { x1:x, y1:y, x2:x, y2:y+10 }));
+        g.appendChild(el('line', { x1:x-11, y1:y+10, x2:x+11, y2:y+10 }));
+        g.appendChild(el('line', { x1:x-7, y1:y+15, x2:x+7, y2:y+15 }));
+        g.appendChild(el('line', { x1:x-3, y1:y+20, x2:x+3, y2:y+20 }));
+        p.appendChild(g);
+      };
+      const vcc = (p, x, y, lbl='+3.3V') => {
+        const g = el('g', {});
+        g.appendChild(el('line', { x1:x, y1:y, x2:x, y2:y-12, stroke:C.pwr, 'stroke-width':2.2 }));
+        g.appendChild(el('line', { x1:x-9, y1:y-12, x2:x+9, y2:y-12, stroke:C.pwr, 'stroke-width':2.6 }));
+        g.appendChild(el('text', { x, y:y-16, 'text-anchor':'middle', fill:C.pwr, 'font-size':12, 'font-weight':700, 'font-family':'ui-monospace, monospace' }, lbl));
+        p.appendChild(g);
+      };
+      const net = (p, x, y, lbl, dir='right') => {
+        const g = el('g', {});
+        const w = Math.max(58, lbl.length*7.6 + 16);
+        const pts = dir==='right' ? `${x},${y} ${x+8},${y-9} ${x+w},${y-9} ${x+w},${y+9} ${x+8},${y+9}` : `${x},${y} ${x-8},${y-9} ${x-w},${y-9} ${x-w},${y+9} ${x-8},${y+9}`;
+        g.appendChild(el('polygon', { points:pts, fill:C.netBg, stroke:C.netStroke, 'stroke-width':1.3 }));
+        g.appendChild(el('text', { x:dir==='right'?x+12:x-w+6, y:y+4, fill:C.netTxt, 'font-size':11.5, 'font-weight':700, 'font-family':'ui-monospace, monospace' }, lbl));
+        p.appendChild(g);
+      };
+      const resH = (p, x, y, ref, val) => {
+        const g = el('g', { class:'sch-comp', 'data-ref':ref });
+        g.appendChild(el('line', { x1:x-24, y1:y, x2:x-15, y2:y, stroke:C.comp, 'stroke-width':1.8 }));
+        g.appendChild(el('rect', { x:x-15, y:y-6, width:30, height:12, fill:C.blockBg, stroke:C.comp, 'stroke-width':1.8, rx:1 }));
+        g.appendChild(el('line', { x1:x+15, y1:y, x2:x+24, y2:y, stroke:C.comp, 'stroke-width':1.8 }));
+        g.appendChild(el('text', { x, y:y-10, 'text-anchor':'middle', fill:C.ref, 'font-size':11, 'font-weight':700 }, ref));
+        g.appendChild(el('text', { x, y:y+19, 'text-anchor':'middle', fill:C.val, 'font-size':10.5 }, val));
+        p.appendChild(g);
+      };
+      const resV = (p, x, y, ref, val, side='right') => {
+        const g = el('g', { class:'sch-comp', 'data-ref':ref });
+        g.appendChild(el('line', { x1:x, y1:y-24, x2:x, y2:y-15, stroke:C.comp, 'stroke-width':1.8 }));
+        g.appendChild(el('rect', { x:x-6, y:y-15, width:12, height:30, fill:C.blockBg, stroke:C.comp, 'stroke-width':1.8, rx:1 }));
+        g.appendChild(el('line', { x1:x, y1:y+15, x2:x, y2:y+24, stroke:C.comp, 'stroke-width':1.8 }));
+        const tx = side==='right'?x+10:x-10, anc = side==='right'?'start':'end';
+        g.appendChild(el('text', { x:tx, y:y-2, 'text-anchor':anc, fill:C.ref, 'font-size':11, 'font-weight':700 }, ref));
+        g.appendChild(el('text', { x:tx, y:y+11, 'text-anchor':anc, fill:C.val, 'font-size':10.5 }, val));
+        p.appendChild(g);
+      };
+      const capV = (p, x, y, ref, val, pol=false, side='right') => {
+        const g = el('g', { class:'sch-comp', 'data-ref':ref });
+        g.appendChild(el('line', { x1:x, y1:y-18, x2:x, y2:y-4, stroke:C.comp, 'stroke-width':1.8 }));
+        g.appendChild(el('line', { x1:x-10, y1:y-4, x2:x+10, y2:y-4, stroke:C.comp, 'stroke-width':2.2 }));
+        if (pol) {
+          g.appendChild(el('path', { d:`M${x-10},${y+6} Q${x},${y+1} ${x+10},${y+6}`, fill:'none', stroke:C.comp, 'stroke-width':2.2 }));
+          g.appendChild(el('text', { x:x-12, y:y-7, fill:C.pwr, 'font-size':12, 'font-weight':700 }, '+'));
+        } else {
+          g.appendChild(el('line', { x1:x-10, y1:y+4, x2:x+10, y2:y+4, stroke:C.comp, 'stroke-width':2.2 }));
+        }
+        g.appendChild(el('line', { x1:x, y1:y+4, x2:x, y2:y+18, stroke:C.comp, 'stroke-width':1.8 }));
+        const tx = side==='right'?x+13:x-13, anc = side==='right'?'start':'end';
+        g.appendChild(el('text', { x:tx, y:y-2, 'text-anchor':anc, fill:C.ref, 'font-size':11, 'font-weight':700 }, ref));
+        g.appendChild(el('text', { x:tx, y:y+11, 'text-anchor':anc, fill:C.val, 'font-size':10.5 }, val));
+        p.appendChild(g);
+      };
+      const fuseH = (p, x, y, ref, val) => {
+        const g = el('g', { class:'sch-comp', 'data-ref':ref });
+        g.appendChild(el('line', { x1:x-22, y1:y, x2:x+22, y2:y, stroke:C.comp, 'stroke-width':1.6 }));
+        g.appendChild(el('rect', { x:x-14, y:y-6, width:28, height:12, fill:'none', stroke:C.comp, 'stroke-width':1.8, rx:2 }));
+        g.appendChild(el('text', { x, y:y-11, 'text-anchor':'middle', fill:C.ref, 'font-size':11, 'font-weight':700 }, ref));
+        g.appendChild(el('text', { x, y:y+19, 'text-anchor':'middle', fill:C.val, 'font-size':10.5 }, val));
+        p.appendChild(g);
+      };
+      const diode = (p, x, y, dir, ref, val, type='std') => {
+        const g = el('g', { class:'sch-comp', 'data-ref':ref });
+        const rot = dir==='right'?0:dir==='down'?90:dir==='up'?-90:180;
+        const inner = el('g', { transform:`translate(${x},${y}) rotate(${rot})` });
+        inner.appendChild(el('line', { x1:-20, y1:0, x2:-8, y2:0, stroke:C.comp, 'stroke-width':1.8 }));
+        inner.appendChild(el('polygon', { points:'-8,-8 -8,8 8,0', fill:type==='led'?C.icFill:C.blockBg, stroke:C.comp, 'stroke-width':1.8 }));
+        inner.appendChild(el('line', { x1:8, y1:-8, x2:8, y2:8, stroke:C.comp, 'stroke-width':2.2 }));
+        if (type==='led') inner.appendChild(el('path', { d:'M-2,-11 L4,-17 M2,-17 L4,-17 L4,-15 M4,-8 L10,-14 M8,-14 L10,-14 L10,-12', fill:'none', stroke:C.ref, 'stroke-width':1.3 }));
+        inner.appendChild(el('line', { x1:8, y1:0, x2:20, y2:0, stroke:C.comp, 'stroke-width':1.8 }));
+        g.appendChild(inner);
+        g.appendChild(el('text', { x:x+14, y:y-2, fill:C.ref, 'font-size':11, 'font-weight':700 }, ref));
+        g.appendChild(el('text', { x:x+14, y:y+11, fill:C.val, 'font-size':10.5 }, val));
+        p.appendChild(g);
+      };
+      const xtalV = (p, x, y, ref, val) => {
+        const g = el('g', { class:'sch-comp', 'data-ref':ref });
+        g.appendChild(el('line', { x1:x, y1:y-18, x2:x, y2:y-8, stroke:C.comp, 'stroke-width':1.8 }));
+        g.appendChild(el('line', { x1:x-9, y1:y-8, x2:x+9, y2:y-8, stroke:C.comp, 'stroke-width':2 }));
+        g.appendChild(el('rect', { x:x-11, y:y-4, width:22, height:8, fill:C.icFill, stroke:C.comp, 'stroke-width':1.8 }));
+        g.appendChild(el('line', { x1:x-9, y1:y+8, x2:x+9, y2:y+8, stroke:C.comp, 'stroke-width':2 }));
+        g.appendChild(el('line', { x1:x, y1:y+8, x2:x, y2:y+18, stroke:C.comp, 'stroke-width':1.8 }));
+        g.appendChild(el('text', { x:x+15, y:y-2, fill:C.ref, 'font-size':11, 'font-weight':700 }, ref));
+        g.appendChild(el('text', { x:x+15, y:y+11, fill:C.val, 'font-size':10.5 }, val));
+        p.appendChild(g);
+      };
+      const btnV = (p, x, y, ref, lbl, side='left') => {
+        const g = el('g', { class:'sch-comp', 'data-ref':ref });
+        g.appendChild(el('line', { x1:x, y1:y-18, x2:x, y2:y-8, stroke:C.comp, 'stroke-width':1.8 }));
+        g.appendChild(el('circle', { cx:x, cy:y-8, r:2.4, fill:C.blockBg, stroke:C.comp, 'stroke-width':1.6 }));
+        g.appendChild(el('circle', { cx:x, cy:y+8, r:2.4, fill:C.blockBg, stroke:C.comp, 'stroke-width':1.6 }));
+        g.appendChild(el('line', { x1:x-8, y1:y-8, x2:x-8, y2:y+8, stroke:C.comp, 'stroke-width':2 }));
+        g.appendChild(el('line', { x1:x-14, y1:y, x2:x-8, y2:y, stroke:C.comp, 'stroke-width':1.8 }));
+        g.appendChild(el('line', { x1:x, y1:y+8, x2:x, y2:y+18, stroke:C.comp, 'stroke-width':1.8 }));
+        const tx = side==='right'?x+9:x-18, anc = side==='right'?'start':'end';
+        g.appendChild(el('text', { x:tx, y:y-2, 'text-anchor':anc, fill:C.ref, 'font-size':11, 'font-weight':700 }, ref));
+        g.appendChild(el('text', { x:tx, y:y+11, 'text-anchor':anc, fill:C.val, 'font-size':10.5 }, lbl));
+        p.appendChild(g);
+      };
+      const npn = (p, x, y, ref, val) => {
+        const g = el('g', { class:'sch-comp', 'data-ref':ref });
+        g.appendChild(el('circle', { cx:x+2, cy:y, r:16, fill:C.icFill, stroke:C.comp, 'stroke-width':1.6 }));
+        g.appendChild(el('line', { x1:x-18, y1:y, x2:x-4, y2:y, stroke:C.comp, 'stroke-width':1.8 }));
+        g.appendChild(el('line', { x1:x-4, y1:y-10, x2:x-4, y2:y+10, stroke:C.comp, 'stroke-width':2.6 }));
+        g.appendChild(el('line', { x1:x-4, y1:y-4, x2:x+8, y2:y-13, stroke:C.comp, 'stroke-width':1.8 }));
+        g.appendChild(el('line', { x1:x+8, y1:y-13, x2:x+8, y2:y-22, stroke:C.comp, 'stroke-width':1.8 }));
+        g.appendChild(el('line', { x1:x-4, y1:y+4, x2:x+8, y2:y+13, stroke:C.comp, 'stroke-width':1.8 }));
+        g.appendChild(el('polygon', { points:`${x+8},${y+13} ${x+1},${y+12} ${x+4},${y+7}`, fill:C.comp }));
+        g.appendChild(el('line', { x1:x+8, y1:y+13, x2:x+8, y2:y+22, stroke:C.comp, 'stroke-width':1.8 }));
+        g.appendChild(el('text', { x:x+22, y:y-2, fill:C.ref, 'font-size':11, 'font-weight':700 }, ref));
+        g.appendChild(el('text', { x:x+22, y:y+11, fill:C.val, 'font-size':10.5 }, val));
+        p.appendChild(g);
+      };
+      const ic = (p, x, y, w, h, ref, part, lP=[], rP=[], tP=[], bP=[]) => {
+        const g = el('g', { class:'sch-comp', 'data-ref':ref });
+        g.appendChild(el('rect', { x, y, width:w, height:h, fill:C.icFill, stroke:C.icStroke, 'stroke-width':2.2, rx:3 }));
+        g.appendChild(el('circle', { cx:x+10, cy:y+10, r:3, fill:C.icStroke, opacity:0.5 }));
+        if (part) {
+          g.appendChild(el('text', { x:x+w/2, y:tP.length?y+32:y-8, 'text-anchor':'middle', fill:C.ref, 'font-size':12.5, 'font-weight':700 }, `${ref}  ${part}`));
+        }
+        const s = 18;
+        lP.forEach(o => { const py=y+o.y; g.appendChild(el('line',{x1:x-s,y1:py,x2:x,y2:py,stroke:C.icStroke,'stroke-width':1.8})); g.appendChild(el('text',{x:x-4,y:py-4,'text-anchor':'end',fill:C.pnum,'font-size':10,'font-family':'ui-monospace, monospace'},o.n)); g.appendChild(el('text',{x:x+6,y:py+4,fill:C.pin,'font-size':11,'font-weight':600,'font-family':'ui-monospace, monospace'},o.k)); });
+        rP.forEach(o => { const py=y+o.y; g.appendChild(el('line',{x1:x+w,y1:py,x2:x+w+s,y2:py,stroke:C.icStroke,'stroke-width':1.8})); g.appendChild(el('text',{x:x+w+4,y:py-4,fill:C.pnum,'font-size':10,'font-family':'ui-monospace, monospace'},o.n)); g.appendChild(el('text',{x:x+w-6,y:py+4,'text-anchor':'end',fill:C.pin,'font-size':11,'font-weight':600,'font-family':'ui-monospace, monospace'},o.k)); });
+        tP.forEach(o => { const px=x+o.x; g.appendChild(el('line',{x1:px,y1:y-s,x2:px,y2:y,stroke:C.icStroke,'stroke-width':1.8})); g.appendChild(el('text',{x:px+4,y:y-5,fill:C.pnum,'font-size':10,'font-family':'ui-monospace, monospace'},o.n)); g.appendChild(el('text',{x:px,y:y+14,'text-anchor':'middle',fill:C.pin,'font-size':10.5,'font-weight':600,'font-family':'ui-monospace, monospace'},o.k)); });
+        bP.forEach(o => { const px=x+o.x; g.appendChild(el('line',{x1:px,y1:y+h,x2:px,y2:y+h+s,stroke:C.icStroke,'stroke-width':1.8})); g.appendChild(el('text',{x:px+4,y:y+h+12,fill:C.pnum,'font-size':10,'font-family':'ui-monospace, monospace'},o.n)); g.appendChild(el('text',{x:px,y:y+h-6,'text-anchor':'middle',fill:C.pin,'font-size':10.5,'font-weight':600,'font-family':'ui-monospace, monospace'},o.k)); });
+        p.appendChild(g);
+      };
+      const block = (id, x, y, w, h, title) => {
+        const g = el('g', { class:'sch-block', 'data-module':id });
+        g.appendChild(el('rect', { class:'block-frame', x, y, width:w, height:h, fill:C.blockBg, stroke:C.blockStroke, 'stroke-width':1.5, 'stroke-dasharray':'7 4', rx:6 }));
+        g.appendChild(el('rect', { x, y, width:Math.min(w, title.length*11+28), height:26, fill:C.titleBg, rx:4 }));
+        g.appendChild(el('text', { x:x+12, y:y+17, fill:C.titleTxt, 'font-size':12.5, 'font-weight':700 }, title));
+        vp.appendChild(g);
+        return g;
+      };
+
+      // =======================================================================
+      // 1. 极简单级电源模块 (USB-C 5V -> AMS1117-3.3)  x=38..800, y=38..360
+      // =======================================================================
+      const bPwr = block('pwr', 38, 38, 762, 322, '1. 极简电源模块 (手机 5V USB-C 直供 → AMS1117-3.3)');
+      ic(bPwr, 62, 118, 92, 118, 'J1', 'USB-C 6P', [], [
+        { n:'VBUS', k:'5V',  y:22 }, { n:'CC1', k:'CC1', y:52 },
+        { n:'CC2',  k:'CC2', y:82 }, { n:'GND', k:'GND', y:108 }
+      ]);
+      wire(bPwr, [[172, 226], [186, 226], [186, 295]], 'gnd'); gnd(bPwr, 186, 295);
+      // CC1 / CC2 5.1k
+      wire(bPwr, [[172, 170], [216, 170], [216, 220]], 'sig'); resV(bPwr, 216, 244, 'R1', '5.1kΩ', 'right'); wire(bPwr, [[216, 268], [216, 295]], 'gnd'); gnd(bPwr, 216, 295);
+      wire(bPwr, [[172, 200], [278, 200], [278, 220]], 'sig'); resV(bPwr, 278, 244, 'R2', '5.1kΩ', 'right'); wire(bPwr, [[278, 268], [278, 295]], 'gnd'); gnd(bPwr, 278, 295);
+
+      // VBUS -> F1(1A) -> +5V Rail -> U2 AMS1117-3.3 -> +3.3V Rail
+      wire(bPwr, [[172, 140], [238, 140]], 'pwr'); fuseH(bPwr, 260, 140, 'F1', 'PPTC 1A');
+      wire(bPwr, [[282, 140], [450, 140]], 'pwr');
+      dot(bPwr, 336, 140, 'pwr'); vcc(bPwr, 336, 104, '+5V'); wire(bPwr, [[336, 104], [336, 140]], 'pwr');
+      wire(bPwr, [[336, 140], [336, 194]], 'pwr'); capV(bPwr, 336, 212, 'C1', '100µF', true); wire(bPwr, [[336, 230], [336, 295]], 'gnd'); gnd(bPwr, 336, 295);
+      dot(bPwr, 408, 140, 'pwr'); wire(bPwr, [[408, 140], [408, 194]], 'pwr'); capV(bPwr, 408, 212, 'C2', '100nF'); wire(bPwr, [[408, 230], [408, 295]], 'gnd'); gnd(bPwr, 408, 295);
+
+      ic(bPwr, 468, 118, 96, 86, 'U2', 'AMS1117-3.3', [{ n:'3', k:'VIN', y:22 }], [{ n:'2', k:'VOUT', y:22 }], [], [{ n:'1', k:'GND', x:48 }]);
+      wire(bPwr, [[516, 222], [516, 295]], 'gnd'); gnd(bPwr, 516, 295);
+
+      wire(bPwr, [[582, 140], [742, 140]], 'pwr');
+      dot(bPwr, 616, 140, 'pwr'); vcc(bPwr, 616, 104, '+3.3V'); wire(bPwr, [[616, 104], [616, 140]], 'pwr');
+      wire(bPwr, [[616, 140], [616, 194]], 'pwr'); capV(bPwr, 616, 212, 'C3', '22µF', true); wire(bPwr, [[616, 230], [616, 295]], 'gnd'); gnd(bPwr, 616, 295);
+      dot(bPwr, 682, 140, 'pwr'); wire(bPwr, [[682, 140], [682, 194]], 'pwr'); capV(bPwr, 682, 212, 'C4', '100nF'); wire(bPwr, [[682, 230], [682, 295]], 'gnd'); gnd(bPwr, 682, 295);
+      wire(bPwr, [[742, 140], [742, 174]], 'pwr'); resV(bPwr, 742, 198, 'R14', '1kΩ', 'right');
+      wire(bPwr, [[742, 222], [742, 238]], 'sig'); diode(bPwr, 742, 258, 'down', 'LED1', 'PWR', 'led'); wire(bPwr, [[742, 278], [742, 295]], 'gnd'); gnd(bPwr, 742, 295);
+      bPwr.appendChild(el('text', { x:54, y:346, fill:C.muted, 'font-size':11.5 }, '降本亮点：直接用手机 5V 充电器供电，省去 12V 适配器、LM2596S 开关降压芯片与大电感（直省 ¥22.5）'));
+
+      // =======================================================================
+      // 4. 光敏光照采集 + 预留无线扩展口  x=820..1802, y=38..360
+      // =======================================================================
+      const bSen = block('sen', 820, 38, 982, 322, '4. 光敏电阻光照检测 (替代BH1750省¥6.8) + 预留无线扩展口 + SWD烧录口');
+
+      // 4A. GL5528 Photoresistor Divider -> PA0 (ADC1_IN0)
+      vcc(bSen, 920, 108, '+3.3V'); wire(bSen, [[920, 108], [920, 130]], 'pwr');
+      resV(bSen, 920, 154, 'LDR1', 'GL5528光敏', 'right');
+      // Light arrows pointing into LDR1
+      bSen.appendChild(el('path', { d:'M892,140 L906,152 M901,152 L906,152 L906,147 M892,154 L906,166 M901,166 L906,166 L906,161', fill:'none', stroke:C.ref, 'stroke-width':1.5 }));
+      wire(bSen, [[920, 178], [920, 224]], 'sig');
+      dot(bSen, 920, 200, 'sig');
+      resV(bSen, 920, 248, 'R4', '10kΩ', 'right');
+      wire(bSen, [[920, 272], [920, 296]], 'gnd'); gnd(bSen, 920, 296);
+
+      wire(bSen, [[920, 200], [1072, 200]], 'sig');
+      dot(bSen, 1018, 200, 'sig'); wire(bSen, [[1018, 200], [1018, 232]], 'sig');
+      capV(bSen, 1018, 250, 'C10', '100nF'); wire(bSen, [[1018, 268], [1018, 296]], 'gnd'); gnd(bSen, 1018, 296);
+      net(bSen, 1072, 200, 'LUX_ADC', 'right');
+      bSen.appendChild(el('text', { x:840, y:344, fill:C.muted, 'font-size':11.5 }, '光越强 → LDR1 阻值越小 → LUX_ADC 电压越高 (PA0)'));
+
+      // 4B. J3 Reserved Wireless Header (USART2)
+      bSen.appendChild(el('line', { x1:1200, y1:76, x2:1200, y2:342, stroke:C.blockStroke, 'stroke-width':1, 'stroke-dasharray':'4 4' }));
+      ic(bSen, 1236, 128, 96, 126, 'J3', '无线预留 4P', [], [
+        { n:'1', k:'3V3', y:22 }, { n:'2', k:'TX2', y:52 }, { n:'3', k:'RX2', y:82 }, { n:'4', k:'GND', y:110 }
+      ]);
+      vcc(bSen, 1372, 138, '+3.3V'); wire(bSen, [[1350, 150], [1372, 150], [1372, 138]], 'pwr');
+      net(bSen, 1350, 180, 'EXT_TX', 'right');
+      net(bSen, 1350, 210, 'EXT_RX', 'right');
+      wire(bSen, [[1350, 238], [1372, 238], [1372, 278]], 'gnd'); gnd(bSen, 1372, 278);
+      bSen.appendChild(el('text', { x:1224, y:318, fill:C.muted, 'font-size':11 }, '可选即插：HC-05蓝牙 / ESP-01S Wi-Fi'));
+
+      // 4C. J2 SWD 4P Debug Header
+      bSen.appendChild(el('line', { x1:1496, y1:76, x2:1496, y2:342, stroke:C.blockStroke, 'stroke-width':1, 'stroke-dasharray':'4 4' }));
+      ic(bSen, 1532, 128, 92, 126, 'J2', 'SWD 4P', [], [
+        { n:'1', k:'3V3', y:22 }, { n:'2', k:'SWDIO', y:52 }, { n:'3', k:'SWCLK', y:82 }, { n:'4', k:'GND', y:110 }
+      ]);
+      vcc(bSen, 1666, 138, '+3.3V'); wire(bSen, [[1642, 150], [1666, 150], [1666, 138]], 'pwr');
+      net(bSen, 1642, 180, 'SWDIO', 'right');
+      net(bSen, 1642, 210, 'SWCLK', 'right');
+      wire(bSen, [[1642, 238], [1666, 238], [1666, 278]], 'gnd'); gnd(bSen, 1666, 278);
+      bSen.appendChild(el('text', { x:1522, y:318, fill:C.muted, 'font-size':11 }, 'ST-Link 直接烧录，省 CH340C'));
+
+      // =======================================================================
+      // 2. STM32F103C8T6 极简最小系统  x=38..1020, y=380..880
+      // =======================================================================
+      const bMcu = block('mcu', 38, 380, 982, 500, '2. STM32F103C8T6 极简最小系统 (8MHz HSE + 复位 + 退耦，启用内部上拉)');
+      const mL = [
+        { n:'2',  k:'PC13',     y:32,  net:'LED_SYS' },
+        { n:'5',  k:'PD0-HSE',  y:66,  net:null },
+        { n:'6',  k:'PD1-HSE',  y:96,  net:null },
+        { n:'7',  k:'NRST',     y:134, net:null },
+        { n:'10', k:'PA0/ADC0', y:172, net:'LUX_ADC' },
+        { n:'12', k:'PA2/TX2',  y:204, net:'EXT_TX' },
+        { n:'13', k:'PA3/RX2',  y:236, net:'EXT_RX' },
+        { n:'16', k:'PA6/T3C1', y:268, net:'IR_RX' },
+        { n:'17', k:'PA7',      y:300, net:'BUZZER_CTRL' },
+        { n:'18', k:'PB0/IPU',  y:332, net:'LIMIT_OPEN' },
+        { n:'19', k:'PB1/IPU',  y:364, net:'LIMIT_CLOSE' }
+      ];
+      const mR = [
+        { n:'25', k:'PB12',       y:32,  net:'MOT_IN1' },
+        { n:'26', k:'PB13',       y:64,  net:'MOT_IN2' },
+        { n:'27', k:'PB14',       y:96,  net:'MOT_IN3' },
+        { n:'28', k:'PB15',       y:128, net:'MOT_IN4' },
+        { n:'42', k:'SCL1/PB6',   y:166, net:'OLED_SCL' },
+        { n:'43', k:'SDA1/PB7',   y:198, net:'OLED_SDA' },
+        { n:'41', k:'PB5/IPU',    y:234, net:'KEY_OPEN' },
+        { n:'45', k:'PB8/IPU',    y:266, net:'KEY_CLOSE' },
+        { n:'46', k:'PB9/IPU',    y:298, net:'KEY_MODE' },
+        { n:'34', k:'SWDIO/PA13', y:332, net:'SWDIO' },
+        { n:'37', k:'SWCLK/PA14', y:364, net:'SWCLK' }
+      ];
+      const mT = [{ n:'1',k:'VBAT',x:45 }, { n:'9',k:'VDDA',x:100 }, { n:'24',k:'VDD1',x:155 }, { n:'36',k:'VDD2',x:205 }, { n:'48',k:'VDD3',x:252 }];
+      const mB = [{ n:'8',k:'VSSA',x:50 }, { n:'23',k:'VSS1',x:105 }, { n:'35',k:'VSS2',x:160 }, { n:'47',k:'VSS3',x:215 }, { n:'20/44',k:'BT0/1',x:268 }];
+
+      ic(bMcu, 420, 444, 296, 392, 'U1', '', mL, mR, mT, mB);
+      bMcu.appendChild(el('text', { x:568, y:618, 'text-anchor':'middle', fill:C.ref, 'font-size':14.5, 'font-weight':800 }, 'U1  STM32F103C8T6'));
+      bMcu.appendChild(el('text', { x:568, y:640, 'text-anchor':'middle', fill:C.icStroke, 'font-size':12, 'font-weight':700 }, 'LQFP-48 · 72MHz'));
+      bMcu.appendChild(el('text', { x:568, y:662, 'text-anchor':'middle', fill:C.muted, 'font-size':11 }, '(可用 ¥8 现成蓝板替代)'));
+
+      mL.forEach(o => { if (o.net) net(bMcu, 402, 444+o.y, o.net, 'left'); });
+      mR.forEach(o => { if (o.net) net(bMcu, 734, 444+o.y, o.net, 'right'); });
+
+      // Top VDD bar
+      wire(bMcu, [[465, 426], [465, 418], [672, 418], [672, 426]], 'pwr');
+      [520, 575, 625].forEach(x => { wire(bMcu, [[x, 418], [x, 426]], 'pwr'); dot(bMcu, x, 418, 'pwr'); });
+      vcc(bMcu, 575, 414, '+3.3V');
+      // Bottom VSS + BOOT0/1
+      wire(bMcu, [[470, 854], [635, 854]], 'gnd');
+      [525, 580].forEach(x => dot(bMcu, x, 854, 'gnd'));
+      gnd(bMcu, 552, 854);
+      wire(bMcu, [[688, 854], [760, 854]], 'sig'); resH(bMcu, 784, 854, 'R5/R6', '10kΩ×2'); wire(bMcu, [[808, 854], [830, 854]], 'gnd'); gnd(bMcu, 830, 854);
+
+      // HSE 8MHz Crystal (left of MCU)
+      wire(bMcu, [[402, 510], [218, 510]], 'sig'); wire(bMcu, [[402, 540], [218, 540]], 'sig');
+      xtalV(bMcu, 218, 525, 'Y1', '8.000MHz'); dot(bMcu, 218, 510, 'sig'); dot(bMcu, 218, 540, 'sig');
+      wire(bMcu, [[218, 510], [154, 510], [154, 490]], 'sig'); capV(bMcu, 154, 472, 'C6', '20pF', false, 'left'); wire(bMcu, [[154, 454], [154, 444], [126, 444]], 'gnd'); gnd(bMcu, 126, 444);
+      wire(bMcu, [[218, 540], [154, 540], [154, 558]], 'sig'); capV(bMcu, 154, 576, 'C7', '20pF', false, 'left'); wire(bMcu, [[154, 594], [154, 606]], 'gnd'); gnd(bMcu, 154, 606);
+
+      // NRST Circuit
+      wire(bMcu, [[402, 578], [268, 578], [268, 725], [126, 725]], 'sig');
+      dot(bMcu, 200, 725, 'sig'); vcc(bMcu, 200, 662, '+3.3V'); wire(bMcu, [[200, 662], [200, 675]], 'pwr');
+      resV(bMcu, 200, 699, 'R3', '10kΩ', 'right'); wire(bMcu, [[200, 723], [200, 756]], 'sig');
+      capV(bMcu, 200, 774, 'C8', '100nF'); wire(bMcu, [[200, 792], [200, 818]], 'gnd'); gnd(bMcu, 200, 818);
+      wire(bMcu, [[126, 725], [126, 756]], 'sig'); btnV(bMcu, 126, 774, 'SW1', 'RST', 'left'); wire(bMcu, [[126, 792], [126, 818]], 'gnd'); gnd(bMcu, 126, 818);
+
+      // Right of MCU: Decoupling Bank C11~C14 (2 tidy rows, 85px spacing) + LED2 Heartbeat
+      vcc(bMcu, 915, 456, '+3.3V'); wire(bMcu, [[872, 468], [958, 468]], 'pwr'); wire(bMcu, [[915, 456], [915, 468]], 'pwr'); dot(bMcu, 915, 468, 'pwr');
+      [['C11',872],['C12',958]].forEach(([r,cx]) => {
+        wire(bMcu, [[cx, 468], [cx, 484]], 'pwr'); capV(bMcu, cx, 502, r, '100nF'); wire(bMcu, [[cx, 520], [cx, 532]], 'gnd'); gnd(bMcu, cx, 532);
+      });
+      vcc(bMcu, 915, 578, '+3.3V'); wire(bMcu, [[872, 590], [958, 590]], 'pwr'); wire(bMcu, [[915, 578], [915, 590]], 'pwr'); dot(bMcu, 915, 590, 'pwr');
+      [['C13',872],['C14',958]].forEach(([r,cx]) => {
+        wire(bMcu, [[cx, 590], [cx, 606]], 'pwr'); capV(bMcu, cx, 624, r, '100nF'); wire(bMcu, [[cx, 642], [cx, 654]], 'gnd'); gnd(bMcu, cx, 654);
+      });
+      vcc(bMcu, 950, 706, '+3.3V'); wire(bMcu, [[950, 706], [950, 718]], 'pwr');
+      resV(bMcu, 950, 742, 'R7', '1kΩ', 'right'); wire(bMcu, [[950, 766], [950, 778]], 'sig');
+      diode(bMcu, 950, 798, 'down', 'LED2', 'SYS蓝', 'led'); wire(bMcu, [[950, 818], [950, 838], [932, 838]], 'sig');
+      net(bMcu, 932, 838, 'LED_SYS', 'left');
+
+      // =======================================================================
+      // 3. ULN2003A + 28BYJ-48 步进电机 + 双限位  x=1040..1802, y=380..880
+      // =======================================================================
+      const bMot = block('mot', 1040, 380, 762, 500, '3. ULN2003A 步进电机驱动 + 5V 28BYJ-48 电机 + 双行程限位保护');
+      ic(bMot, 1188, 466, 134, 212, 'U3', '',
+        [{ n:'1', k:'IN1', y:34 }, { n:'2', k:'IN2', y:76 }, { n:'3', k:'IN3', y:118 }, { n:'4', k:'IN4', y:160 }],
+        [{ n:'16', k:'OUT1', y:34 }, { n:'15', k:'OUT2', y:76 }, { n:'14', k:'OUT3', y:118 }, { n:'13', k:'OUT4', y:160 }],
+        [{ n:'9', k:'COM', x:67 }], [{ n:'8', k:'GND', x:67 }]
+      );
+      bMot.appendChild(el('text', { x:1255, y:568, 'text-anchor':'middle', fill:C.ref, 'font-size':12.5, 'font-weight':800 }, 'U3'));
+      bMot.appendChild(el('text', { x:1255, y:586, 'text-anchor':'middle', fill:C.icStroke, 'font-size':11.5, 'font-weight':700 }, 'ULN2003A'));
+      vcc(bMot, 1255, 434, '+5V'); wire(bMot, [[1255, 434], [1255, 448]], 'pwr');
+      wire(bMot, [[1255, 696], [1255, 725]], 'gnd'); gnd(bMot, 1255, 725);
+      ['MOT_IN1','MOT_IN2','MOT_IN3','MOT_IN4'].forEach((nm, i) => {
+        const y = 466 + 34 + i*42;
+        wire(bMot, [[1132, y], [1170, y]], 'sig'); net(bMot, 1132, y, nm, 'left');
+      });
+
+      // J4 XH2.54-5P 28BYJ-48 Standard Plug
+      ic(bMot, 1416, 456, 98, 224, 'J4', '28BYJ-48 (5P)',
+        [{ n:'1', k:'+5V红', y:26 }, { n:'2', k:'A橙', y:68 }, { n:'3', k:'B黄', y:110 }, { n:'4', k:'C粉', y:152 }, { n:'5', k:'D蓝', y:194 }], []
+      );
+      vcc(bMot, 1384, 454, '+5V'); wire(bMot, [[1384, 454], [1384, 482], [1398, 482]], 'pwr');
+      [0,1,2,3].forEach(i => {
+        const uy = 466 + 34 + i*42, jy = 456 + 68 + i*42;
+        wire(bMot, [[1340, uy], [1368, uy], [1368, jy], [1398, jy]], 'sig');
+      });
+      // Motor Circle
+      bMot.appendChild(el('circle', { cx:1572, cy:568, r:36, fill:C.icFill, stroke:C.icStroke, 'stroke-width':2.2, class:'sch-comp', 'data-ref':'J4 + 电机' }));
+      bMot.appendChild(el('text', { x:1572, y:564, 'text-anchor':'middle', fill:C.icStroke, 'font-size':14, 'font-weight':800 }, 'M'));
+      bMot.appendChild(el('text', { x:1572, y:580, 'text-anchor':'middle', fill:C.val, 'font-size':10, 'font-weight':700 }, '28BYJ-48'));
+      bMot.appendChild(el('text', { x:1572, y:620, 'text-anchor':'middle', fill:C.muted, 'font-size':10.5 }, '5V 四相八拍'));
+      wire(bMot, [[1514, 550], [1538, 550]], 'sig'); wire(bMot, [[1514, 586], [1538, 586]], 'sig');
+
+      // Dual Limit Switches (Internal Pull-up + 100nF debounce)
+      bMot.appendChild(el('line', { x1:1060, y1:760, x2:1780, y2:760, stroke:C.blockStroke, 'stroke-width':1, 'stroke-dasharray':'4 4' }));
+      const drawLim = (lx, jRef, lbl, cRef, netNm) => {
+        ic(bMot, lx, 786, 72, 62, jRef, lbl, [], [{ n:'1', k:'SW', y:18 }, { n:'2', k:'GND', y:46 }]);
+        wire(bMot, [[lx+90, 832], [lx+106, 832], [lx+106, 850]], 'gnd'); gnd(bMot, lx+106, 850);
+        wire(bMot, [[lx+90, 804], [lx+178, 804]], 'sig'); dot(bMot, lx+140, 804, 'sig');
+        wire(bMot, [[lx+140, 804], [lx+140, 814]], 'sig'); capV(bMot, lx+140, 832, cRef, '100nF');
+        wire(bMot, [[lx+140, 850], [lx+140, 854]], 'gnd'); gnd(bMot, lx+140, 854);
+        net(bMot, lx+178, 804, netNm, 'right');
+      };
+      drawLim(1068, 'J5', '全开限位', 'C16', 'LIMIT_OPEN');
+      drawLim(1442, 'J6', '全关限位', 'C17', 'LIMIT_CLOSE');
+
+      // =======================================================================
+      // 5. 人机交互模块 (OLED + VS1838B + 蜂鸣器 + 3按键)  x=38..1340, y=900..1162
+      // =======================================================================
+      const bHmi = block('hmi', 38, 900, 1302, 262, '5. 人机交互模块 (0.96" OLED可选 · VS1838B红外遥控 · 5V蜂鸣器 · 3路内部上拉按键)');
+
+      // 5A. OLED (I2C1)
+      ic(bHmi, 62, 982, 82, 118, 'J7', 'OLED(可选)', [], [
+        { n:'1', k:'GND', y:20 }, { n:'2', k:'VCC', y:46 }, { n:'3', k:'SCL', y:74 }, { n:'4', k:'SDA', y:102 }
+      ]);
+      wire(bHmi, [[162, 1002], [178, 1002], [178, 1014]], 'gnd'); gnd(bHmi, 178, 1014);
+      wire(bHmi, [[162, 1028], [198, 1028], [198, 962]], 'pwr'); vcc(bHmi, 198, 962, '+3.3V');
+      wire(bHmi, [[162, 1056], [286, 1056]], 'sig'); wire(bHmi, [[162, 1084], [286, 1084]], 'sig');
+      dot(bHmi, 240, 1056, 'sig'); wire(bHmi, [[240, 1056], [240, 1018]], 'sig'); resV(bHmi, 240, 994, 'R10', '4.7k', 'left'); vcc(bHmi, 240, 960, '+3.3V'); wire(bHmi, [[240, 960], [240, 970]], 'pwr');
+      dot(bHmi, 276, 1084, 'sig'); wire(bHmi, [[276, 1084], [276, 1018]], 'sig'); resV(bHmi, 276, 994, 'R11', '4.7k', 'right'); vcc(bHmi, 276, 960, '+3.3V'); wire(bHmi, [[276, 960], [276, 970]], 'pwr');
+      net(bHmi, 286, 1056, 'OLED_SCL', 'right'); net(bHmi, 286, 1084, 'OLED_SDA', 'right');
+
+      // 5B. VS1838B IR
+      bHmi.appendChild(el('line', { x1:382, y1:934, x2:382, y2:1148, stroke:C.blockStroke, 'stroke-width':1, 'stroke-dasharray':'4 4' }));
+      ic(bHmi, 402, 992, 78, 92, 'U4', 'VS1838B', [], [{ n:'1', k:'OUT', y:22 }, { n:'2', k:'GND', y:48 }, { n:'3', k:'VCC', y:74 }]);
+      wire(bHmi, [[498, 1014], [546, 1014]], 'sig'); net(bHmi, 546, 1014, 'IR_RX', 'right');
+      dot(bHmi, 526, 1014, 'sig'); resV(bHmi, 526, 982, 'R9', '10kΩ', 'right'); wire(bHmi, [[526, 1006], [526, 1014]], 'sig'); vcc(bHmi, 526, 954, '+3.3V'); wire(bHmi, [[526, 954], [526, 958]], 'pwr');
+      wire(bHmi, [[498, 1040], [516, 1040], [516, 1110]], 'gnd'); gnd(bHmi, 516, 1110);
+      wire(bHmi, [[498, 1066], [556, 1066]], 'pwr'); dot(bHmi, 556, 1066, 'pwr');
+      capV(bHmi, 556, 1094, 'C15', '47µF', true); wire(bHmi, [[556, 1066], [556, 1076]], 'pwr'); wire(bHmi, [[556, 1112], [556, 1126]], 'gnd'); gnd(bHmi, 556, 1126);
+      resH(bHmi, 594, 1066, 'R8', '100Ω'); wire(bHmi, [[556, 1066], [570, 1066]], 'pwr'); wire(bHmi, [[618, 1066], [634, 1066], [634, 1048]], 'pwr'); vcc(bHmi, 634, 1048, '+3.3V');
+
+      // 5C. Buzzer
+      bHmi.appendChild(el('line', { x1:668, y1:934, x2:668, y2:1148, stroke:C.blockStroke, 'stroke-width':1, 'stroke-dasharray':'4 4' }));
+      vcc(bHmi, 816, 954, '+5V'); wire(bHmi, [[816, 954], [816, 974]], 'pwr');
+      bHmi.appendChild(el('circle', { cx:816, cy:998, r:20, fill:C.icFill, stroke:C.icStroke, 'stroke-width':2, class:'sch-comp', 'data-ref':'BZ1' }));
+      bHmi.appendChild(el('text', { x:816, y:996, 'text-anchor':'middle', fill:C.ref, 'font-size':10.5, 'font-weight':700 }, 'BZ1'));
+      bHmi.appendChild(el('text', { x:816, y:1009, 'text-anchor':'middle', fill:C.val, 'font-size':9.5 }, '5V有源'));
+      dot(bHmi, 816, 968, 'pwr'); wire(bHmi, [[816, 968], [866, 968], [866, 980]], 'pwr'); diode(bHmi, 866, 998, 'up', 'D1', '1N4148'); wire(bHmi, [[866, 1018], [866, 1032], [816, 1032]], 'sig'); dot(bHmi, 816, 1032, 'sig');
+      wire(bHmi, [[816, 1018], [816, 1068]], 'sig'); npn(bHmi, 808, 1090, 'Q1', 'S8050'); wire(bHmi, [[816, 1112], [816, 1130]], 'gnd'); gnd(bHmi, 816, 1130);
+      wire(bHmi, [[790, 1090], [776, 1090]], 'sig'); dot(bHmi, 776, 1090, 'sig'); resV(bHmi, 776, 1120, 'R13', '10k', 'left'); wire(bHmi, [[776, 1090], [776, 1096]], 'sig'); wire(bHmi, [[776, 1144], [776, 1148]], 'gnd');
+      resH(bHmi, 744, 1090, 'R12', '1kΩ'); wire(bHmi, [[720, 1090], [682, 1090], [682, 1052], [692, 1052]], 'sig'); net(bHmi, 692, 1052, 'BUZZER_CTRL', 'right');
+
+      // 5D. 3 Keys (Internal Pull-up + 100nF)
+      bHmi.appendChild(el('line', { x1:934, y1:934, x2:934, y2:1148, stroke:C.blockStroke, 'stroke-width':1, 'stroke-dasharray':'4 4' }));
+      [['SW2','C18','KEY_OPEN','手动开',964], ['SW3','C19','KEY_CLOSE','手动关',1032], ['SW4','C20','KEY_MODE','自动/手动',1100]].forEach(([sw,c,nm,lbl,y]) => {
+        bHmi.appendChild(el('rect', { x:956, y:y-12, width:246, height:28, fill:C.icFill, stroke:C.comp, 'stroke-width':1.5, rx:4, class:'sch-comp', 'data-ref':sw }));
+        bHmi.appendChild(el('text', { x:1079, y:y+6, 'text-anchor':'middle', fill:C.pin, 'font-size':11, 'font-weight':700 }, `${sw}(${lbl}) // ${c}(100nF) → GND [片内上拉]`));
+        wire(bHmi, [[1202, y+2], [1234, y+2]], 'sig'); net(bHmi, 1234, y+2, nm, 'right');
+      });
+
+      // Title Stamp (Bottom Right x=1360..1802, y=900..1162)
+      const tb = el('g', {});
+      tb.appendChild(el('rect', { x:1360, y:900, width:442, height:262, fill:C.stampBg, stroke:C.border, 'stroke-width':2, rx:4 }));
+      tb.appendChild(el('rect', { x:1360, y:900, width:442, height:36, fill:C.titleBg }));
+      tb.appendChild(el('text', { x:1581, y:923, 'text-anchor':'middle', fill:C.titleTxt, 'font-size':14, 'font-weight':800 }, 'STM32 智能窗帘 — 精简低成本版 (V2.0-Lite)'));
+      [
+        ['整机成本', '含 OLED ≈ ¥32.2  |  无屏极简版 ≈ ¥23.2'],
+        ['供电方式', '手机 5V USB-C 充电器 → AMS1117-3.3 (+3.3V)'],
+        ['核心执行', 'ULN2003A + 5V 28BYJ-48 步进电机 + 双限位'],
+        ['智能感知', 'GL5528 光敏 ADC (PA0) + VS1838B 红外 (PA6)'],
+        ['扩展能力', '预留 J3 串口座，随时插蓝牙/Wi-Fi 升级 APP']
+      ].forEach(([k,v], i) => {
+        const y = 962 + i*30;
+        tb.appendChild(el('line', { x1:1360, y1:y+9, x2:1802, y2:y+9, stroke:C.blockStroke, 'stroke-width':0.7 }));
+        tb.appendChild(el('text', { x:1374, y, fill:C.ref, 'font-size':11.5, 'font-weight':700 }, k+':'));
+        tb.appendChild(el('text', { x:1444, y, fill:C.pin, 'font-size':11.5 }, v));
+      });
+      tb.appendChild(el('text', { x:1581, y:1136, 'text-anchor':'middle', fill:C.muted, 'font-size':11.5, 'font-family':'ui-monospace, monospace' }, 'SC-STM32-V2.0-Lite · 24类/55颗器件 · 零冲突校验'));
+      vp.appendChild(tb);
+
+      vp.querySelectorAll('.sch-block').forEach(blk => {
+        blk.addEventListener('click', (e) => {
+          const comp = e.target.closest('.sch-comp');
+          if (comp && comp.dataset.ref) { e.stopPropagation(); showComp(comp.dataset.ref, blk.dataset.module); }
+          else showMod(blk.dataset.module);
+        });
+      });
+    }
+
+    // Inspector
+    function showMod(k) {
+      const m = MOD_INFO[k] || MOD_INFO.all;
+      document.getElementById('inspBadge').textContent = m.badge;
+      document.getElementById('inspectorBody').innerHTML = `
+        <div style="margin-bottom:10px;">
+          <div style="font-size:14.5px; font-weight:800;">${m.title}</div>
+          <p style="margin:6px 0 0; font-size:12.5px; color:var(--muted);">${m.summary}</p>
+        </div>
+        ${m.specs.map(([a,b])=>`<div class="insp-box"><div class="insp-k">${a}</div><div class="insp-v">${b}</div></div>`).join('')}
+        <div class="insp-box highlight"><div class="insp-k" style="color:var(--primary);">省钱与实用建议</div><div>${m.tips}</div></div>
+      `;
+    }
+
+    function showComp(ref, modKey) {
+      const item = BOM_LITE.find(b => {
+        const toks = b.ref.split(/[,，/\s+]+/);
+        if (toks.includes(ref)) return true;
+        for (const t of toks) {
+          const m = t.match(/^([A-Z]+)(\d+)~([A-Z]*)(\d+)$/);
+          if (m) {
+            const rm = ref.match(/^([A-Z]+)(\d+)$/);
+            if (rm && rm[1]===m[1] && +rm[2]>=+m[2] && +rm[2]<=+m[4]) return true;
+          }
+        }
+        return false;
+      });
+      if (!item) { showMod(modKey); return; }
+      document.getElementById('inspBadge').textContent = `器件 · ${ref}`;
+      document.getElementById('inspectorBody').innerHTML = `
+        <div class="insp-box highlight">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="mono" style="font-size:15px; font-weight:800; color:var(--primary);">${ref}</span>
+            <span class="badge save">约 ¥${item.price.toFixed(1)}</span>
+          </div>
+          <div style="font-size:14px; font-weight:800; margin-top:4px;">${item.name}</div>
+        </div>
+        <div class="insp-box"><div class="insp-v" style="font-size:11.5px;">核心参数</div><div class="mono" style="font-weight:700; margin-top:2px;">${item.spec}</div></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div class="insp-box"><div class="insp-v" style="font-size:11.5px;">封装</div><div style="font-weight:700; margin-top:2px;">${item.pkg}</div></div>
+          <div class="insp-box"><div class="insp-v" style="font-size:11.5px;">本类用量</div><div style="font-weight:700; margin-top:2px;">${item.qty} 颗/套</div></div>
+        </div>
+        <div class="insp-box"><div class="insp-v" style="font-size:11.5px;">电路作用</div><div style="margin-top:3px;">${item.desc}</div></div>
+        <button id="btnBack" class="btn" style="width:100%;">返回模块概览</button>
+      `;
+      document.getElementById('btnBack').addEventListener('click', () => showMod(modKey));
+    }
+
+    // Pan / Zoom / Focus
+    const schWrap = document.getElementById('schWrap'), schSvg = document.getElementById('schSvg');
+    let cam = { x:0, y:0, w:1840, h:1200 };
+    const FBOX = {
+      all:{ x:0, y:0, w:1840, h:1200 }, pwr:{ x:20, y:20, w:800, h:360 },
+      sen:{ x:800, y:20, w:1020, h:360 }, mcu:{ x:20, y:364, w:1020, h:532 },
+      mot:{ x:1020, y:364, w:800, h:532 }, hmi:{ x:20, y:884, w:1340, h:300 }
+    };
+    function applyCam() {
+      schSvg.setAttribute('viewBox', `${cam.x.toFixed(1)} ${cam.y.toFixed(1)} ${cam.w.toFixed(1)} ${cam.h.toFixed(1)}`);
+      document.getElementById('zoomLabel').textContent = Math.round((1840/cam.w)*100) + '%';
+    }
+    function zoomAt(f, cx, cy) {
+      const r = schSvg.getBoundingClientRect(); if (!r.width) return;
+      const rx=(cx-r.left)/r.width, ry=(cy-r.top)/r.height;
+      const nw = Math.min(2200, Math.max(320, cam.w*f)), nh = nw*(r.height/r.width);
+      cam.x += (cam.w-nw)*rx; cam.y += (cam.h-nh)*ry; cam.w=nw; cam.h=nh; applyCam();
+    }
+    function focusMod(k) {
+      const b = FBOX[k]||FBOX.all, r = schSvg.getBoundingClientRect();
+      const asp = r.width>0 ? r.height/r.width : 1200/1840;
+      let w=b.w, h=b.h; if (h/w < asp) h=w*asp; else w=h/asp;
+      cam.x=b.x-(w-b.w)/2; cam.y=b.y-(h-b.h)/2; cam.w=w; cam.h=h; applyCam();
+      document.querySelectorAll('.focus-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.focus===k));
+      showMod(k);
+    }
+
+    schWrap.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.deltaY>0?1.15:0.87, e.clientX, e.clientY); }, { passive:false });
+    const ptrs = new Map(); let dStart=null, pDist=null;
+    schWrap.addEventListener('pointerdown', e => {
+      if (e.target.closest('.sch-comp') && e.pointerType==='mouse') return;
+      ptrs.set(e.pointerId, { x:e.clientX, y:e.clientY }); schWrap.setPointerCapture(e.pointerId);
+      if (ptrs.size===1) { dStart={cx:e.clientX,cy:e.clientY,x:cam.x,y:cam.y}; schWrap.classList.add('dragging'); }
+      else if (ptrs.size===2) { dStart=null; const a=[...ptrs.values()]; pDist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y); }
+    });
+    schWrap.addEventListener('pointermove', e => {
+      if (!ptrs.has(e.pointerId)) return;
+      ptrs.set(e.pointerId, { x:e.clientX, y:e.clientY });
+      if (ptrs.size===2 && pDist) {
+        const a=[...ptrs.values()], d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+        if (d>10) { zoomAt(pDist/d, (a[0].x+a[1].x)/2, (a[0].y+a[1].y)/2); pDist=d; }
+      } else if (dStart) {
+        const r=schSvg.getBoundingClientRect();
+        cam.x = dStart.x - (e.clientX-dStart.cx)*(cam.w/r.width);
+        cam.y = dStart.y - (e.clientY-dStart.cy)*(cam.h/r.height);
+        applyCam();
+      }
+    });
+    const endP = e => { ptrs.delete(e.pointerId); if(ptrs.size<2) pDist=null; if(ptrs.size===0){dStart=null;schWrap.classList.remove('dragging');} };
+    schWrap.addEventListener('pointerup', endP); schWrap.addEventListener('pointercancel', endP);
+
+    document.getElementById('btnZoomIn').onclick = () => { const r=schSvg.getBoundingClientRect(); zoomAt(0.8, r.left+r.width/2, r.top+r.height/2); };
+    document.getElementById('btnZoomOut').onclick = () => { const r=schSvg.getBoundingClientRect(); zoomAt(1.25, r.left+r.width/2, r.top+r.height/2); };
+    document.getElementById('btnZoomReset').onclick = () => focusMod('all');
+    document.querySelectorAll('.focus-btn').forEach(b => b.onclick = () => focusMod(b.dataset.focus));
+    document.getElementById('btnPaperMode').onclick = e => { isClassicPaper=!isClassicPaper; schWrap.classList.toggle('dark-sheet',!isClassicPaper); e.target.textContent=isClassicPaper?'经典白底图纸':'深色护眼图纸'; buildSchematic(); };
+    document.getElementById('btnFullscreen').onclick = e => { const c=document.getElementById('schCard'); const fs=c.classList.toggle('fullscreen'); e.target.textContent=fs?'退出全屏':'全屏看图'; setTimeout(()=>focusMod('all'),60); };
+
+    // BOM & Pins render
+    function renderBOM() {
+      const m = document.getElementById('bomFilter').value, q = document.getElementById('bomSearch').value.trim().toLowerCase();
+      const list = BOM_LITE.filter(i => (m==='all'||i.mod===m) && (!q||[i.mod,i.ref,i.name,i.spec,i.pkg,i.desc].some(s=>s.toLowerCase().includes(q))));
+      const qty = list.reduce((a,b)=>a+b.qty,0), cost = list.reduce((a,b)=>a+b.price,0);
+      document.getElementById('bomCount').textContent = `显示 ${list.length} 类 · 合计 ${qty} 颗 · 参考估算 ¥${cost.toFixed(1)}`;
+      document.getElementById('bomBody').innerHTML = list.map(i => `
+        <tr>
+          <td style="white-space:nowrap;"><span class="badge">${i.mod}</span></td>
+          <td class="mono" style="font-weight:700; color:var(--primary); white-space:nowrap;">${i.ref}</td>
+          <td style="font-weight:700; white-space:nowrap;">${i.name}</td>
+          <td class="mono">${i.spec}</td>
+          <td class="mono" style="color:var(--muted); white-space:nowrap;">${i.pkg}</td>
+          <td class="mono" style="text-align:center; font-weight:700;">${i.qty}</td>
+          <td class="mono" style="text-align:right; font-weight:700; color:#059669;">¥${i.price.toFixed(1)}</td>
+          <td style="color:var(--muted);">${i.desc}</td>
+        </tr>
+      `).join('');
+    }
+    const CATC = { pwr:'#dc2626', clk:'#7c3aed', mot:'#ea580c', sen:'#16a34a', com:'#0284c7', hmi:'#ca8a04' };
+    document.getElementById('pinBody').innerHTML = PIN_LITE.map(p => `
+      <tr>
+        <td class="mono" style="font-weight:700;">${p.n}</td>
+        <td class="mono" style="font-weight:700;">${p.pin}</td>
+        <td class="mono" style="color:var(--muted);">${p.mode}</td>
+        <td><span class="pill" style="background:${CATC[p.cat]}">${p.net}</span></td>
+        <td style="color:var(--muted);">${p.desc}</td>
+      </tr>
+    `).join('');
+
+    document.getElementById('bomFilter').onchange = renderBOM;
+    document.getElementById('bomSearch').oninput = renderBOM;
+    document.getElementById('btnPrint').onclick = () => window.print();
+    document.getElementById('btnTheme').onclick = e => { const d=document.documentElement.classList.toggle('dark'); e.target.textContent=d?'浅色模式':'深色模式'; };
+    document.getElementById('btnExportSVG').onclick = () => {
+      const prev = isClassicPaper; if(!isClassicPaper){isClassicPaper=true;buildSchematic();}
+      const cl = schSvg.cloneNode(true); cl.setAttribute('viewBox','0 0 1840 1200'); cl.setAttribute('width','1840'); cl.setAttribute('height','1200');
+      const blob = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n'+new XMLSerializer().serializeToString(cl)],{type:'image/svg+xml;charset=utf-8'});
+      if(!prev){isClassicPaper=false;buildSchematic();}
+      const u=URL.createObjectURL(blob), a=document.createElement('a'); a.href=u; a.download='STM32_Smart_Curtain_Lite_Schematic.svg'; a.click(); URL.revokeObjectURL(u);
+    };
+    document.getElementById('btnExportCSV').onclick = () => {
+      const hdr=['模块','位号','元件名称','参数规格','封装','数量','参考小计(元)','电路作用'];
+      const rows=BOM_LITE.map(i=>[i.mod,i.ref,i.name,i.spec,i.pkg,i.qty,i.price.toFixed(1),i.desc].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','));
+      const blob=new Blob(['\uFEFF'+[hdr.join(','),...rows].join('\n')],{type:'text/csv;charset=utf-8'});
+      const u=URL.createObjectURL(blob), a=document.createElement('a'); a.href=u; a.download='STM32_Smart_Curtain_Lite_BOM.csv'; a.click(); URL.revokeObjectURL(u);
+    };
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b===btn));
+        ['schematic','compare','bom','pins'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hidden',t!==btn.dataset.tab));
+      };
+    });
+
+    buildSchematic();
+    renderBOM();
+    focusMod('all');
+  </script>
+</body>
+</html>
