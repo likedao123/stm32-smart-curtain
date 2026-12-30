@@ -1,0 +1,2161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>基于 STM32F103C8T6 的智能窗帘控制系统 — 电路原理图与元件配置</title>
+  <meta name="description" content="STM32F103C8T6 智能窗帘控制系统完整硬件设计：可缩放交互式 EDA 矢量电路原理图、LQFP-48 引脚分布图、64类/124颗元器件 BOM 配置清单及工程参数验算。" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --primary-fg: #ffffff;
+      --accent: #0f766e;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-fg: #92400e;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.04);
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    }
+    html.dark {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #263349;
+      --border-strong: #3b4c6b;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.14);
+      --primary-fg: #ffffff;
+      --accent: #2dd4bf;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: #d97706;
+      --warn-fg: #fcd34d;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.55;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    @media (max-width: 640px) {
+      .container { padding: 10px; }
+      .hero { padding: 14px; }
+      .sch-canvas-wrap { height: 340px; }
+    }
+
+    /* Header */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .badge.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-fg);
+    }
+    .hero h1 {
+      margin: 8px 0 4px;
+      font-size: clamp(18px, 2.4vw, 23px);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+    }
+    .hero p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: inherit;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--fg);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--primary); color: var(--primary); }
+    .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-fg);
+    }
+    .btn.primary:hover { background: var(--primary-hover); color: var(--primary-fg); }
+    .btn.sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+    .btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-fg);
+    }
+    .btn.active:hover { color: var(--primary-fg); }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .tab-btn {
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      box-shadow: var(--shadow);
+    }
+    .tab-btn:hover { border-color: var(--primary); color: var(--fg); }
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    .panel { margin-top: 12px; }
+    .hidden { display: none !important; }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* Schematic Toolbar & Layout */
+    .toolbar {
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .toolbar-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-right: 2px;
+    }
+    .sch-grid {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 12px;
+      align-items: start;
+    }
+    @media (max-width: 1120px) {
+      .sch-grid { grid-template-columns: 1fr; }
+    }
+
+    .sch-card { overflow: hidden; display: flex; flex-direction: column; }
+    .sch-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 670px;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      background: #fcfcf8;
+    }
+    @media (max-width: 640px) {
+      .sch-canvas-wrap { height: 340px; }
+    }
+    .sch-canvas-wrap.dragging { cursor: grabbing; }
+    .sch-canvas-wrap.dark-sheet { background: #111827; }
+    .sch-block { cursor: pointer; }
+    .sch-block:hover .block-frame { stroke-width: 2.5; }
+    .sch-comp { cursor: pointer; }
+    .sch-comp:hover { filter: drop-shadow(0 0 4px #2563eb); }
+
+    .sch-footer {
+      padding: 9px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Inspector */
+    .inspector {
+      padding: 16px;
+      max-height: 710px;
+      overflow-y: auto;
+    }
+    .insp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .insp-head h2 { margin: 0; font-size: 14.5px; font-weight: 800; }
+    .insp-box {
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-size: 12.5px;
+    }
+    .insp-box.highlight {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .insp-k { font-weight: 700; color: var(--fg); margin-bottom: 2px; }
+    .insp-v { color: var(--muted); }
+
+    /* Pinout Layout */
+    .pinout-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: 14px;
+    }
+    @media (max-width: 980px) {
+      .pinout-grid { grid-template-columns: 1fr; }
+    }
+    .pinout-card { padding: 16px; }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+    .table-scroll { max-height: 610px; overflow-y: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      text-align: left;
+    }
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: var(--surface-2);
+      padding: 10px 11px;
+      font-weight: 700;
+      color: var(--fg);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 8.5px 11px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--primary-soft); }
+    tbody tr.pin-highlight { background: var(--primary-soft); outline: 1px solid var(--primary); }
+    .mono { font-family: var(--mono); }
+    .pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    /* Inputs */
+    .input, .select {
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--fg);
+      font-size: 12.5px;
+      font-family: inherit;
+      outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--primary); }
+    .input { width: 280px; max-width: 100%; }
+
+    /* Guide Tab */
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 900px) {
+      .guide-grid { grid-template-columns: 1fr; }
+    }
+    .guide-card { padding: 18px 20px; }
+    .guide-card h3 {
+      margin: 0 0 10px;
+      font-size: 15.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .guide-card h3 .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 12px;
+      font-family: var(--mono);
+      flex-shrink: 0;
+    }
+    .guide-card ul, .guide-card ol {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .guide-card li { margin-bottom: 6px; }
+    .guide-card strong { color: var(--fg); }
+    .formula-box {
+      margin: 10px 0;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border-left: 3px solid var(--primary);
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--fg);
+      overflow-x: auto;
+    }
+    .callout-warn {
+      margin-top: 10px;
+      padding: 11px 14px;
+      border-radius: 9px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-fg);
+      font-size: 12.5px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 100;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Fullscreen Schematic */
+    .sch-card.fullscreen {
+      position: fixed;
+      inset: 10px;
+      z-index: 60;
+      height: calc(100vh - 20px);
+    }
+    .sch-card.fullscreen .sch-canvas-wrap {
+      flex: 1;
+      height: auto;
+    }
+
+    footer {
+      margin: 22px 0 8px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    @media print {
+      .hero-actions, .tabs, .toolbar, .toast { display: none !important; }
+      .panel.hidden { display: block !important; page-break-before: always; }
+      .sch-grid { grid-template-columns: 1fr !important; }
+      .sch-canvas-wrap { height: 520px !important; }
+      body { background: #fff !important; }
+      .card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Hero Header -->
+    <header class="hero">
+      <div style="min-width:0; max-width:100%; flex:1 1 260px;">
+        <div class="badges">
+          <span class="badge primary">STM32F103C8T6</span>
+          <span class="badge">7大功能电路模块</span>
+          <span class="badge">64类 / 124颗精确BOM</span>
+          <span class="badge">零外部CDN · 手机/电脑直开</span>
+        </div>
+        <h1>基于 STM32 单片机的智能窗帘控制系统 — 硬件电路原理图与元件配置</h1>
+        <p>集成交互式 EDA 矢量电路图（支持缩放/点击器件查参数）、LQFP-48 引脚映射、完整元器件 BOM 表与工程参数验算手册</p>
+      </div>
+      <div class="hero-actions">
+        <a href="firmware-code.html" class="btn" style="text-decoration:none; border-color:#7c3aed; color:#7c3aed;">高配版运行源码 (C)</a>
+        <a href="lite.html" class="btn" style="text-decoration:none; border-color:#0f766e; color:#0f766e;">精简低成本版 (¥32)</a>
+        <a href="design-report.html" class="btn" style="text-decoration:none;">完整设计说明书</a>
+        <button id="btnPrintPdf" class="btn primary">打印 / 导出 PDF</button>
+        <button id="btnExportSVG" class="btn">导出高清 SVG 原理图</button>
+        <button id="btnExportCSV" class="btn">导出 BOM (CSV)</button>
+        <button id="btnTheme" class="btn" title="切换浅色/深色界面">深色模式</button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist">
+      <button data-tab="schematic" class="tab-btn active">1. 完整系统电路原理图 (EDA视图)</button>
+      <button data-tab="pinout" class="tab-btn">2. STM32F103C8T6 引脚分配图 (LQFP-48)</button>
+      <button data-tab="bom" class="tab-btn">3. 完整电路元件配置表 (BOM · 64类/124颗)</button>
+      <button data-tab="guide" class="tab-btn">4. 系统架构与工程参数验算手册</button>
+    </nav>
+
+    <!-- ==================== TAB 1: INTERACTIVE SCHEMATIC ==================== -->
+    <section id="tab-schematic" class="panel">
+      <div class="card toolbar">
+        <div class="toolbar-group">
+          <span class="toolbar-label">模块聚焦:</span>
+          <button data-focus="all" class="btn sm active focus-btn">总览全图</button>
+          <button data-focus="power" class="btn sm focus-btn">1. 电源管理</button>
+          <button data-focus="usb" class="btn sm focus-btn">2. USB/下载</button>
+          <button data-focus="wifi" class="btn sm focus-btn">3. Wi-Fi模块</button>
+          <button data-focus="mcu" class="btn sm focus-btn">4. STM32最小系统</button>
+          <button data-focus="motor" class="btn sm focus-btn">5. 电机与限位</button>
+          <button data-focus="sensors" class="btn sm focus-btn">6. 光照/温湿/雨滴</button>
+          <button data-focus="hmi" class="btn sm focus-btn">7. 显示/红外/按键/报警</button>
+        </div>
+        <div class="toolbar-group">
+          <button id="btnPaperMode" class="btn sm">经典白底图纸</button>
+          <button id="btnZoomOut" class="btn sm mono">−</button>
+          <span id="zoomLabel" class="mono" style="font-size:12px; color:var(--muted); min-width:42px; text-align:center;">100%</span>
+          <button id="btnZoomIn" class="btn sm mono">+</button>
+          <button id="btnZoomReset" class="btn sm">适配窗口</button>
+          <button id="btnFullscreen" class="btn sm">全屏看图</button>
+        </div>
+      </div>
+
+      <div class="sch-grid">
+        <div id="schCard" class="card sch-card">
+          <div id="schWrap" class="sch-canvas-wrap">
+            <svg id="schSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1600" width="100%" height="100%" style="display:block;">
+              <g id="viewport"></g>
+            </svg>
+          </div>
+          <div class="sch-footer">
+            <span>操作：滚轮 / 双指缩放 · 拖拽平移 · 点击原理图中任意芯片/阻容元件查看右侧参数配置</span>
+            <span class="mono">图幅: A2 (2400×1600) | 电源域: +12V_MOT / +5V / +3.3V / +3.3V_A</span>
+          </div>
+        </div>
+
+        <aside class="card inspector">
+          <div class="insp-head">
+            <h2>元件与模块配置检查器</h2>
+            <span id="inspBadge" class="badge">系统概览</span>
+          </div>
+          <div id="inspectorBody"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: STM32 PINOUT ==================== -->
+    <section id="tab-pinout" class="panel hidden">
+      <div class="pinout-grid">
+        <div class="card pinout-card" style="display:flex; flex-direction:column; align-items:center;">
+          <div style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+            <h2 style="margin:0; font-size:15px; font-weight:800;">STM32F103C8T6 (LQFP-48) 封装引脚分布图</h2>
+            <span style="font-size:12px; color:var(--muted);">点击芯片引脚联动高亮表格</span>
+          </div>
+          <div style="width:100%; overflow-x:auto; display:flex; justify-content:center;">
+            <svg id="pinoutSvg" viewBox="0 0 680 680" style="width:100%; max-width:590px; height:auto;"></svg>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><i class="legend-dot" style="background:#dc2626"></i>电源/地</span>
+            <span class="legend-item"><i class="legend-dot" style="background:#7c3aed"></i>时钟/复位/BOOT</span>
+            <span class="legend-item"><i class="legend-dot" style="background:#ea580c"></i>电机与限位</span>
+            <span class="legend-item"><i class="legend-dot" style="background:#16a34a"></i>传感器采集</span>
+            <span class="legend-item"><i class="legend-dot" style="background:#0284c7"></i>通信/下载/显示</span>
+            <span class="legend-item"><i class="legend-dot" style="background:#ca8a04"></i>按键/红外/报警</span>
+            <span class="legend-item"><i class="legend-dot" style="background:#64748b"></i>保留未用</span>
+          </div>
+        </div>
+
+        <div class="card pinout-card" style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+            <h2 style="margin:0; font-size:15px; font-weight:800;">完整 48 引脚外设映射表 (零冲突校验)</h2>
+            <input id="pinSearch" class="input" style="width:210px;" type="text" placeholder="搜索引脚或外设 (如 PA8, I2C)..." />
+          </div>
+          <div class="table-wrap table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>脚号</th>
+                  <th>引脚</th>
+                  <th>复用外设</th>
+                  <th>网络名</th>
+                  <th>功能配置说明</th>
+                </tr>
+              </thead>
+              <tbody id="pinTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: FULL BOM ==================== -->
+    <section id="tab-bom" class="panel hidden">
+      <div class="card toolbar" style="margin-bottom:12px;">
+        <div class="toolbar-group">
+          <span class="toolbar-label">按模块筛选:</span>
+          <select id="bomFilterModule" class="select">
+            <option value="all">全部电路模块</option>
+            <option value="电源管理">1. 电源管理模块 (12V→5V→3.3V)</option>
+            <option value="USB与下载">2. USB供电与CH340C/SWD下载</option>
+            <option value="Wi-Fi通信">3. ESP8266 Wi-Fi 无线通信</option>
+            <option value="STM32最小系统">4. STM32F103C8T6 最小系统</option>
+            <option value="电机与限位">5. A4988 步进电机驱动与双限位</option>
+            <option value="传感器采集">6. 光照/温湿度/雨滴传感器</option>
+            <option value="人机交互">7. OLED/红外/按键/蜂鸣器/LED</option>
+          </select>
+          <input id="bomSearch" class="input" type="text" placeholder="搜索位号、型号或参数 (如 LM2596, 100nF, A4988)..." />
+        </div>
+        <div id="bomCount" class="mono" style="font-size:12.5px; color:var(--muted);"></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>所属模块</th>
+              <th>位号</th>
+              <th>元件名称与型号</th>
+              <th>核心参数 / 规格配置</th>
+              <th>封装</th>
+              <th style="text-align:center;">数量</th>
+              <th>电路作用与工程选型理由</th>
+            </tr>
+          </thead>
+          <tbody id="bomTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: DESIGN GUIDE & CALCULATIONS ==================== -->
+    <section id="tab-guide" class="panel hidden">
+      <!-- Pure Vector System Architecture Block Diagram -->
+      <div class="card guide-card" style="margin-bottom:14px;">
+        <h3><span class="step-num">0</span>系统总体硬件架构框图</h3>
+        <div style="overflow-x:auto; padding:6px 0;">
+          <svg viewBox="0 0 1120 350" style="width:100%; min-width:740px; height:auto; display:block;" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,1 L9,5 L0,9 z" fill="#2563eb" />
+              </marker>
+              <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,1 L9,5 L0,9 z" fill="#dc2626" />
+              </marker>
+            </defs>
+            <!-- Power Strip Top -->
+            <rect x="16" y="14" width="1088" height="74" rx="10" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-dasharray="6 4" />
+            <text x="30" y="34" fill="#dc2626" font-size="12" font-weight="700">1. 三级电源管理体系 (过流保险 / 防反接 / TVS浪涌 / USB防倒灌)</text>
+            <rect x="34" y="42" width="190" height="36" rx="7" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5" />
+            <text x="129" y="64" text-anchor="middle" fill="#991b1b" font-size="12" font-weight="700">DC 12V/2A (+12V_MOT)</text>
+            <line x1="224" y1="60" x2="288" y2="60" stroke="#dc2626" stroke-width="2" marker-end="url(#arrRed)" />
+            <rect x="292" y="42" width="230" height="36" rx="7" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5" />
+            <text x="407" y="64" text-anchor="middle" fill="#9a3412" font-size="12" font-weight="700">LM2596S-5.0 Buck (+5V/3A)</text>
+            <line x1="522" y1="60" x2="586" y2="60" stroke="#dc2626" stroke-width="2" marker-end="url(#arrRed)" />
+            <rect x="590" y="42" width="225" height="36" rx="7" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5" />
+            <text x="702" y="64" text-anchor="middle" fill="#166534" font-size="12" font-weight="700">AMS1117-3.3 LDO (+3.3V/1A)</text>
+            <rect x="860" y="42" width="226" height="36" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5" />
+            <text x="973" y="64" text-anchor="middle" fill="#075985" font-size="12" font-weight="700">USB-C 5V → SS14 隔离调试</text>
+
+            <!-- Left Column: Sensors -->
+            <rect x="16" y="108" width="275" height="226" rx="10" fill="var(--surface-2)" stroke="var(--border-strong)" />
+            <text x="30" y="130" fill="#16a34a" font-size="12.5" font-weight="700">6. 环境多传感感知组</text>
+            <rect x="32" y="144" width="242" height="50" rx="8" fill="var(--surface)" stroke="#16a34a" stroke-width="1.5" />
+            <text x="153" y="166" text-anchor="middle" fill="var(--fg)" font-size="12.5" font-weight="700">BH1750FVI 数字光照传感器</text>
+            <text x="153" y="183" text-anchor="middle" fill="var(--muted)" font-size="11">I2C2 (PB10/PB11) · 1~65535 Lux</text>
+
+            <rect x="32" y="206" width="242" height="50" rx="8" fill="var(--surface)" stroke="#16a34a" stroke-width="1.5" />
+            <text x="153" y="228" text-anchor="middle" fill="var(--fg)" font-size="12.5" font-weight="700">DHT11 数字温湿度传感器</text>
+            <text x="153" y="245" text-anchor="middle" fill="var(--muted)" font-size="11">单总线 (PB14) · 高温遮阳联动</text>
+
+            <rect x="32" y="268" width="242" height="50" rx="8" fill="var(--surface)" stroke="#16a34a" stroke-width="1.5" />
+            <text x="153" y="290" text-anchor="middle" fill="var(--fg)" font-size="12.5" font-weight="700">YL-83 + LM393 雨滴检测</text>
+            <text x="153" y="307" text-anchor="middle" fill="var(--muted)" font-size="11">PA0(ADC1) + PA1(EXTI1) 秒级关帘</text>
+
+            <!-- Center Column: STM32 Core -->
+            <rect x="358" y="108" width="380" height="226" rx="12" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2.2" />
+            <text x="548" y="142" text-anchor="middle" fill="var(--primary)" font-size="17" font-weight="800">STM32F103C8T6 主控核心</text>
+            <text x="548" y="162" text-anchor="middle" fill="var(--muted)" font-size="12">ARM Cortex-M3 · 72MHz · LQFP-48</text>
+            <rect x="380" y="176" width="162" height="62" rx="8" fill="var(--surface)" stroke="var(--border-strong)" />
+            <text x="461" y="198" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="700">双晶振 + 断电RTC</text>
+            <text x="461" y="216" text-anchor="middle" fill="var(--muted)" font-size="11">8MHz HSE + 32.768kHz</text>
+            <text x="461" y="230" text-anchor="middle" fill="var(--muted)" font-size="10.5">CR1220 + BAT54C</text>
+
+            <rect x="554" y="176" width="162" height="62" rx="8" fill="var(--surface)" stroke="var(--border-strong)" />
+            <text x="635" y="198" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="700">人机交互与通信</text>
+            <text x="635" y="216" text-anchor="middle" fill="var(--muted)" font-size="11">0.96" OLED (I2C1)</text>
+            <text x="635" y="230" text-anchor="middle" fill="var(--muted)" font-size="10.5">VS1838B红外 · 4按键 · 蜂鸣</text>
+
+            <rect x="380" y="250" width="336" height="68" rx="8" fill="var(--surface)" stroke="#0284c7" stroke-width="1.5" />
+            <text x="548" y="273" text-anchor="middle" fill="#0284c7" font-size="12.5" font-weight="700">ESP-01S Wi-Fi (USART2) + CH340C / SWD 下载</text>
+            <text x="548" y="293" text-anchor="middle" fill="var(--muted)" font-size="11.5">支持手机APP / 小程序远程控帘 · 5大控制模式自动仲裁</text>
+            <text x="548" y="309" text-anchor="middle" fill="var(--muted)" font-size="10.5">优先级：下雨急闭 &gt; 限位急停 &gt; 手动/红外/APP &gt; 定时/光温自动</text>
+
+            <!-- Right Column: Motor & Limits -->
+            <rect x="805" y="108" width="299" height="226" rx="10" fill="var(--surface-2)" stroke="var(--border-strong)" />
+            <text x="820" y="130" fill="#ea580c" font-size="12.5" font-weight="700">5. 步进执行与双限位保护</text>
+
+            <rect x="822" y="144" width="265" height="56" rx="8" fill="var(--surface)" stroke="#ea580c" stroke-width="1.5" />
+            <text x="954" y="167" text-anchor="middle" fill="var(--fg)" font-size="12.5" font-weight="700">A4988 步进电机驱动器</text>
+            <text x="954" y="186" text-anchor="middle" fill="var(--muted)" font-size="11">TIM1_CH1 脉冲 · 1/16 静音微步细分</text>
+
+            <rect x="822" y="212" width="265" height="46" rx="8" fill="var(--surface)" stroke="#ea580c" stroke-width="1.5" />
+            <text x="954" y="233" text-anchor="middle" fill="var(--fg)" font-size="12.5" font-weight="700">42 步进电机 (17HS4401 · 12V)</text>
+            <text x="954" y="249" text-anchor="middle" fill="var(--muted)" font-size="11">0%~100% 精准开合定位 (可替28BYJ-48)</text>
+
+            <rect x="822" y="270" width="265" height="48" rx="8" fill="var(--surface)" stroke="#dc2626" stroke-width="1.5" />
+            <text x="954" y="291" text-anchor="middle" fill="var(--fg)" font-size="12.5" font-weight="700">全开 / 全关双行程限位开关</text>
+            <text x="954" y="308" text-anchor="middle" fill="var(--muted)" font-size="11">PB0/PB1 硬件RC消抖 · 机械零点归零急停</text>
+
+            <!-- Arrows -->
+            <line x1="291" y1="220" x2="354" y2="220" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr)" />
+            <line x1="738" y1="172" x2="801" y2="172" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr)" />
+            <line x1="805" y1="294" x2="742" y2="294" stroke="#dc2626" stroke-width="2.2" marker-end="url(#arrRed)" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="guide-grid">
+        <div class="card guide-card">
+          <h3><span class="step-num">1</span>三级电源热功耗与 USB 隔离设计</h3>
+          <ul>
+            <li><strong>为何禁止 12V 直连 AMS1117-3.3？</strong>ESP-01S 射频发射瞬时电流达 350 mA，3.3V 总峰值电流约 420 mA；若 12V 直降 3.3V，热功耗高达 <strong>3.65 W</strong> 会瞬间烧毁 SOT-223 封装芯片。</li>
+            <li><strong>二级降压安全裕量</strong>：先由 <strong>LM2596S-5.0</strong> 开关降压（效率 ~82%，33µH/3.5A 屏蔽电感 + SS34）至 5V，再经 AMS1117-3.3 线性稳压，压差仅 1.7 V：</li>
+          </ul>
+          <div class="formula-box">P_avg = (5.0 - 3.3)V × 0.16A = 0.27 W  |  P_peak = 1.7V × 0.42A = 0.71 W &lt; 1.0 W</div>
+          <ul>
+            <li><strong>Type-C CC 规范</strong>：CC1/CC2 各接 <strong>5.1kΩ (1%)</strong> 下拉至 GND，确保双头 Type-C 线与 PD 充电头正常输出 5V；经 <strong>SS14</strong> 肖特基隔离后，单插 USB 即可调试，插 12V 自动切换主供电。</li>
+          </ul>
+        </div>
+
+        <div class="card guide-card">
+          <h3><span class="step-num">2</span>A4988 电流整定与轻载模型替换</h3>
+          <ul>
+            <li><strong>相电流 VREF 调节公式</strong>（调节模块电位器金属顶盖对地电压）：</li>
+          </ul>
+          <div class="formula-box">I_max = V_REF / (8 × R_cs)  →  若 R_cs=0.1Ω(丝印R100), 设 V_REF = 0.80V → 限流 1.0A</div>
+          <ul>
+            <li><strong>静音微步分辨率</strong>：SW_MS 默认全拨 ON（<strong>1/16 细分</strong>，3200 步/圈），配合 GT2 20齿同步轮单步精度达 <strong>0.0125 mm</strong>，消除窗帘共振噪音。</li>
+            <li><strong>必加防烧电容</strong>：<code>C25 (100µF/25V 低ESR)</code> 须紧贴 A4988 VMOT-GND 焊接，吸收热插拔高压反峰。</li>
+          </ul>
+          <div class="callout-warn">
+            <strong>桌面课程设计/毕设低成本替代：</strong> 若仅拉动桌面微型布艺模型，可将 <code>A4988 + 42步进电机 + 12V降压</code> 替换为 <strong>ULN2003A + 5V 28BYJ-48 五线四相步进电机</strong>，直接 USB 5V 供电即可，成本直降约 ¥40。
+          </div>
+        </div>
+
+        <div class="card guide-card">
+          <h3><span class="step-num">3</span>STM32 最小系统与传感器抗干扰细节</h3>
+          <ul>
+            <li><strong>晶振匹配电容</strong>：8 MHz 主晶振配 <code>20pF (NP0)</code>；32.768 kHz RTC 晶振配 <code>10pF (NP0)</code>，避免负载电容过大导致 LSE 停振。</li>
+            <li><strong>PC13 灌电流限制</strong>：数据手册规定 PC13 最大灌电流仅 3 mA，心跳灯 <code>LED3</code> 串 <code>1kΩ</code> 将电流控制在 <strong>1.3 mA</strong> 完全合规。</li>
+            <li><strong>双独立 I2C 总线</strong>：OLED 独享 <code>I2C1 (PB6/PB7, 0x3C)</code>，BH1750 独享 <code>I2C2 (PB10/PB11, 0x23)</code>，避免高频刷屏阻塞光照采集。</li>
+            <li><strong>红外独立电源滤波</strong>：VS1838B 供电端串 <code>R31 (100Ω)</code> 并 <code>C33 (47µF)</code>（截止频率 ~34 Hz），彻底隔绝电机噪声，确保 8~10 m 遥控灵敏度。</li>
+            <li><strong>雨滴板防氧化技巧</strong>：进阶固件可将 <code>R26</code> 上端改接备用脚 <code>PA5</code> 分时脉冲供电（每 2 秒通电采样 10 ms），防止直流电解腐蚀。</li>
+          </ul>
+        </div>
+
+        <div class="card guide-card">
+          <h3><span class="step-num">4</span>PCB Layout 规范与防炸板调试四步法</h3>
+          <ol>
+            <li><strong>空载测电源</strong>：不插任何外部模块，单独上电测量 <code>+12V_MOT / +5V / +3.3V / +3.3V_A</code> 电压正常且无发烫后再断电。</li>
+            <li><strong>验证最小系统</strong>：接 ST-Link 烧录测试程序，确认心跳灯 <code>LED3</code> 正常闪烁、0.96 寸 OLED 清晰点亮。</li>
+            <li><strong>整定驱动电流再接电机</strong>：插上 A4988（确认方向切勿插反）空载调好 <code>VREF = 0.8V</code>，<strong>彻底断电后</strong>再接 42 步进电机（严禁带电插拔电机排线！）。</li>
+            <li><strong>联调传感器与联网</strong>：依次校验 BH1750 照度、DHT11 温湿度、雨滴泼水触发急闭、双限位急停及 ESP-01S Wi-Fi 远程指令。</li>
+          </ol>
+          <div class="formula-box">PCB 布线要点：12V 与电机四相线宽 ≥ 40mil (1.0mm) · 功率地与模拟地单点汇合 · ESP天线区净空无铺铜</div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      基于 STM32F103C8T6 的智能窗帘控制系统硬件工程设计 · 图号 SC-STM32-V1.0 · 支持离线打开与无损矢量打印
+    </footer>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =========================================================================
+    // 1. MASTER ENGINEERING DATA (64 ITEMS / 124 TOTAL COMPONENTS)
+    // =========================================================================
+    const BOM_DATA = [
+      { mod:'电源管理', ref:'J1', name:'DC电源插座 DC-005', spec:'5.5×2.1mm, 额定 24V/3A', pkg:'DIP-3 直插', qty:1, desc:'接入外部 DC 12V/2A 直流电源适配器，为整个窗帘控制系统与步进电机供电。' },
+      { mod:'电源管理', ref:'SW_PWR', name:'船型电源开关 KCD11-101', spec:'2脚单刀单掷, 3A/250VAC', pkg:'面板开孔/焊线', qty:1, desc:'12V 总电源机械通断控制开关，额定电流≥3A以满足电机启动瞬时电流需求。' },
+      { mod:'电源管理', ref:'F1', name:'自恢复保险丝 JK-MSMD200', spec:'PPTC, Ihold=2.0A, Itrip=4.0A, 16V', pkg:'SMD 1812', qty:1, desc:'主电源过流与电机堵转短路保护，故障排除断电冷却后自动恢复。' },
+      { mod:'电源管理', ref:'D1', name:'肖特基二极管 SS34', spec:'40V / 3A, Vf≈0.45V', pkg:'SMA / SMC', qty:1, desc:'12V输入防反接保护，低压降减少功率损耗与发热。' },
+      { mod:'电源管理', ref:'D6', name:'单向TVS瞬态抑制二极管 SMBJ15A', spec:'VRWM=15V, VBR=16.7V, 600W', pkg:'SMB (DO-214AA)', qty:1, desc:'吸收12V适配器热插拔及步进电机启停反电动势产生的电源浪涌尖峰。' },
+      { mod:'电源管理', ref:'U2', name:'降压稳压芯片 LM2596S-5.0', spec:'输入4.5~40V, 固定输出5.0V/3A, 150kHz', pkg:'TO-263-5', qty:1, desc:'高效率Buck开关降压（12V→5V，效率约82%），避免直接LDO降压造成严重发热。' },
+      { mod:'电源管理', ref:'D2', name:'肖特基续流二极管 SS34', spec:'40V / 3A, 快恢复', pkg:'SMA / SMC', qty:1, desc:'LM2596S开关管关断时的电感电流续流回路，需紧贴U2 Pin2与GND放置。' },
+      { mod:'电源管理', ref:'L1', name:'屏蔽功率电感 CDRH127-330MC', spec:'33µH ±20%, Isat≥3.5A, DCR≤0.08Ω', pkg:'SMD 12×12×7mm', qty:1, desc:'LM2596S-5.0储能滤波电感，磁屏蔽结构降低对MCU与传感器的EMI干扰。' },
+      { mod:'电源管理', ref:'D3', name:'肖特基隔离二极管 SS14 (1N5819)', spec:'40V / 1A, Vf≈0.35V', pkg:'SMA', qty:1, desc:'USB 5V调试供电防倒灌隔离：单独插USB可烧录调试，接入12V后自动由LM2596S主供电。' },
+      { mod:'电源管理', ref:'U3', name:'低压差线性稳压器 AMS1117-3.3', spec:'输入4.5~12V, 输出3.3V/1A, 压差1.1V', pkg:'SOT-223', qty:1, desc:'从5V二次降压至低纹波3.3V（压差仅1.7V，满载功耗<0.71W），供给STM32/Wi-Fi/传感器。' },
+      { mod:'电源管理', ref:'C1', name:'铝电解电容', spec:'470µF / 25V, 105℃', pkg:'Φ8×10mm 直插/贴片', qty:1, desc:'12V电源总入口大水塘储能与低频滤波电容。' },
+      { mod:'电源管理', ref:'C3, C5', name:'低ESR铝电解电容', spec:'220µF / 25V (C3), 220µF / 16V (C5)', pkg:'Φ6.3×7.7mm', qty:2, desc:'LM2596S开关电源输入/输出低纹波主滤波电容。' },
+      { mod:'电源管理', ref:'C7', name:'贴片陶瓷电容', spec:'10µF / 16V, X5R', pkg:'0805', qty:1, desc:'AMS1117-3.3输入退耦电容。' },
+      { mod:'电源管理', ref:'C9', name:'贴片钽电容', spec:'22µF / 10V, ESR≈0.5Ω', pkg:'Case B (3528)', qty:1, desc:'AMS1117-3.3输出稳定电容，适量ESR保证内部环路绝对不自激振荡。' },
+      { mod:'电源管理', ref:'C2,C4,C6,C8,C10', name:'高频退耦陶瓷电容', spec:'100nF (0.1µF) / 50V, X7R', pkg:'0603', qty:5, desc:'各级电源轨高频噪声旁路滤除，紧靠芯片电源引脚摆放。' },
+      { mod:'电源管理', ref:'LED1, LED2', name:'电源指示灯 LED', spec:'红光(+5V), 绿光(+3.3V), If≈3mA', pkg:'0805', qty:2, desc:'直观指示5V与3.3V供电轨是否正常建立。' },
+      { mod:'电源管理', ref:'R1, R2', name:'LED限流电阻', spec:'1kΩ ±1%, 1/10W', pkg:'0603', qty:2, desc:'限制电源指示LED电流在1.5~3mA，柔和不刺眼且省电。' },
+
+      { mod:'USB与下载', ref:'J2', name:'USB Type-C 16P母座', spec:'16Pin USB2.0, 支持正反插', pkg:'SMD 贴片', qty:1, desc:'提供5V调试供电与CH340C串口通信/ISP下载物理接口。' },
+      { mod:'USB与下载', ref:'R3, R4', name:'Type-C CC下拉电阻', spec:'5.1kΩ ±1%, 1/10W', pkg:'0603', qty:2, desc:'USB Type-C规范必选！将CC1/CC2下拉至GND以请求PD/C-to-C充电头输出5V电压。' },
+      { mod:'USB与下载', ref:'U4', name:'USB转TTL串口芯片 CH340C', spec:'全速USB2.0, 内置晶振, 3.3V供电', pkg:'SOP-16', qty:1, desc:'连接STM32 USART1用于串口调试打印与ISP一键下载；VCC与V3共接3.3V直接匹配电平。' },
+      { mod:'USB与下载', ref:'R5, R6', name:'串口保护限流电阻', spec:'100Ω ±1%, 1/10W', pkg:'0603', qty:2, desc:'串联在CH340C与PA9/PA10之间，抑制信号过冲并防止局部断电引脚电流倒灌。' },
+      { mod:'USB与下载', ref:'C11', name:'退耦陶瓷电容', spec:'100nF / 25V, X7R', pkg:'0603', qty:1, desc:'CH340C的VCC/V3引脚电源退耦电容。' },
+      { mod:'USB与下载', ref:'J3', name:'SWD仿真下载接口', spec:'4Pin 2.54mm排针 (3V3/SWDIO/SWCLK/GND)', pkg:'XH2.54-4P', qty:1, desc:'连接ST-Link V2 / J-Link进行单步调试与高速烧录，占用PA13/PA14两根线。' },
+
+      { mod:'Wi-Fi通信', ref:'U5', name:'Wi-Fi无线模块 ESP-01S (ESP8266)', spec:'2.4GHz 802.11 b/g/n, 3.3V, UART AT/MQTT', pkg:'2×4P 2.54mm排母', qty:1, desc:'连接家庭Wi-Fi与云平台（机智云/阿里云/巴法云），实现手机APP及小程序远程开关窗帘。' },
+      { mod:'Wi-Fi通信', ref:'C12', name:'储能电解电容', spec:'100µF / 10V', pkg:'SMD 5×5.4mm', qty:1, desc:'ESP8266射频发射瞬态峰值电流达300~400mA，就近储能防止3.3V掉电复位！' },
+      { mod:'Wi-Fi通信', ref:'C13', name:'高频退耦电容', spec:'100nF / 25V, X7R', pkg:'0603', qty:1, desc:'ESP-01S高频电源滤波电容。' },
+      { mod:'Wi-Fi通信', ref:'R7, R8, R9', name:'模块使能/启动上拉电阻', spec:'10kΩ ±1%, 1/10W', pkg:'0603', qty:3, desc:'分别上拉CH_PD(使能)、GPIO0(正常Flash启动)、RST(硬复位，由PA4可控拉低重启)。' },
+
+      { mod:'STM32最小系统', ref:'U1', name:'微控制器 STM32F103C8T6', spec:'ARM Cortex-M3, 72MHz, 64KB Flash, 20KB RAM', pkg:'LQFP-48', qty:1, desc:'全系统核心主控：执行光照/温湿/雨滴多策略决策、PWM精密控步、OLED刷新与网络通信。' },
+      { mod:'STM32最小系统', ref:'Y1', name:'高速主晶振 (HSE)', spec:'8.000 MHz, CL=20pF, ±20ppm', pkg:'HC-49S / 3225', qty:1, desc:'提供高精度外部高速时钟，经STM32内部PLL 9倍频至72MHz系统主频。' },
+      { mod:'STM32最小系统', ref:'C14, C15', name:'HSE晶振负载电容', spec:'20pF / 50V, C0G/NP0 ±5%', pkg:'0603', qty:2, desc:'与8MHz晶振组成皮尔斯振荡回路，保证快速可靠起振与频偏精准。' },
+      { mod:'STM32最小系统', ref:'Y2', name:'实时时钟晶振 (LSE)', spec:'32.768 kHz, CL=12.5pF, ±20ppm', pkg:'MC-146 / 圆柱Φ3×8', qty:1, desc:'驱动STM32片内RTC实时时钟，实现每日定时开合窗帘（如早7:00自动开、晚22:00自动关）。' },
+      { mod:'STM32最小系统', ref:'C16, C17', name:'LSE晶振负载电容', spec:'10pF / 50V, C0G/NP0 ±5%', pkg:'0603', qty:2, desc:'匹配32.768kHz晶振负载电容（注意寄生电容约3~5pF，10pF最不易停振）。' },
+      { mod:'STM32最小系统', ref:'BT1', name:'纽扣电池座 + CR1220', spec:'3.0V 锂锰电池 (40mAh)', pkg:'BS-1220-1 SMD', qty:1, desc:'外部断电后持续为STM32 VBAT引脚供电，保证RTC日历时间与定时配置不丢失。' },
+      { mod:'STM32最小系统', ref:'D4', name:'双肖特基二极管 BAT54C', spec:'共阴极, 30V / 200mA', pkg:'SOT-23', qty:1, desc:'实现+3.3V主电源与CR1220电池无缝切换供VBAT，并彻底防止3.3V反充不可充电锂电池。' },
+      { mod:'STM32最小系统', ref:'FB1', name:'贴片磁珠 BLM18PG601SN1', spec:'600Ω@100MHz, 1A', pkg:'0603', qty:1, desc:'隔离数字电源+3.3V与模拟电源VDDA，显著提高ADC读取雨滴/传感器的信噪比。' },
+      { mod:'STM32最小系统', ref:'C23', name:'模拟电源滤波电容', spec:'1µF / 10V, X7R', pkg:'0603', qty:1, desc:'与C24并联为STM32 VDDA(Pin9)提供纯净的ADC模拟参考供电。' },
+      { mod:'STM32最小系统', ref:'C18~C22, C24', name:'退耦与复位滤波电容', spec:'100nF / 25V, X7R', pkg:'0603', qty:6, desc:'分别用于NRST上电复位RC延时(C18)、VBAT(C19)、VDD1~3(C20~22)及VDDA(C24)就近退耦。' },
+      { mod:'STM32最小系统', ref:'R10, R11, R12', name:'复位/启动配置电阻', spec:'10kΩ ±1%, 1/10W', pkg:'0603', qty:3, desc:'NRST上拉(R10)、BOOT0下拉(R11)、BOOT1/PB2下拉(R12)，默认从Main Flash启动。' },
+      { mod:'STM32最小系统', ref:'SW1, SW_BOOT', name:'复位按键与BOOT切换开关', spec:'6×6mm轻触开关(SW1), 拨动开关(SW_BOOT)', pkg:'贴片/直插', qty:2, desc:'SW1用于人工硬件复位；SW_BOOT拨向+3.3V可进入串口ISP烧录模式。' },
+      { mod:'STM32最小系统', ref:'LED3, R13', name:'系统运行心跳指示灯', spec:'0805蓝灯 + 1kΩ限流电阻', pkg:'0805 / 0603', qty:1, desc:'接PC13(最大灌电流3mA)，1kΩ将电流控制在1.3mA以内，周期闪烁指示程序正常运行。' },
+
+      { mod:'电机与限位', ref:'U6', name:'步进电机驱动模块 A4988', spec:'VMOT 8~35V, 最大2A, 逻辑3.3/5V, 1/16细分', pkg:'16P StepStick排母', qty:1, desc:'接受STM32 TIM1_CH1脉冲(STEP)与方向(DIR)精确控制窗帘开合百分比（0~100%）。（桌面微型演示可替换为ULN2003A+5V 28BYJ-48）' },
+      { mod:'电机与限位', ref:'J4', name:'步进电机接线端子 + 42步进电机', spec:'KF301-4P端子; 推荐17HS4401 (12V/1.5A, 0.4N·m)', pkg:'5.08mm接线端子', qty:1, desc:'驱动真实窗帘导轨负载（支持两相四线双极步进电机 A+/A-/B+/B-）。' },
+      { mod:'电机与限位', ref:'C25, C26, C27', name:'电机驱动电源滤波电容', spec:'100µF/25V低ESR电解(C25), 100nF/50V(C26,C27)', pkg:'Φ6.3×7.7 / 0805', qty:3, desc:'C25紧邻A4988 VMOT-GND放置，吸收电机启停高压反峰防止烧毁驱动芯片！' },
+      { mod:'电机与限位', ref:'SW_MS', name:'3位细分数拨码开关', spec:'DIP-3, 2.54mm间距', pkg:'DIP-6', qty:1, desc:'配置MS1/MS2/MS3电平，默认全拨至ON(高电平)实现1/16静音微步驱动。' },
+      { mod:'电机与限位', ref:'R14~R18', name:'驱动逻辑控制上拉电阻', spec:'10kΩ ±1%, 1/10W', pkg:'0603', qty:5, desc:'~ENABLE上拉确保MCU复位瞬间电机失能不乱抖；MS1~3与~RST/~SLP稳定上拉至3.3V。' },
+      { mod:'电机与限位', ref:'J5, J6', name:'全开/全关行程限位开关接口', spec:'XH2.54-2P × 2, 外接KW12-3微动或A3144霍尔', pkg:'XH2.54-2P', qty:2, desc:'安装于窗帘导轨两端，提供机械零点归零校准与防过卷硬件急停保护。' },
+      { mod:'电机与限位', ref:'R19~R22, C28~C29', name:'限位开关RC硬件消抖网络', spec:'上拉10kΩ(R19,R21), 串联1kΩ(R20,R22), 100nF(C28,C29)', pkg:'0603', qty:6, desc:'消除机械微动开关触点弹跳与长导线引入的电磁干扰，防止外部中断误触发停机。' },
+
+      { mod:'传感器采集', ref:'U7', name:'数字光照传感器 BH1750FVI', spec:'量程1~65535 Lux, 16位ADC, I2C地址0x23', pkg:'GY-302 / 5P排母', qty:1, desc:'精确采集室内外环境光照度（无需模拟分压标定），驱动“天亮自动开、强光防晒关”策略。' },
+      { mod:'传感器采集', ref:'R23, R24, C30', name:'I2C2上拉电阻与退耦电容', spec:'4.7kΩ × 2 (R23,R24), 100nF (C30)', pkg:'0603', qty:3, desc:'PB10/PB11硬件I2C2标准上拉，确保100kHz光照数据通信波形陡峭无丢包。' },
+      { mod:'传感器采集', ref:'U8', name:'数字温湿度传感器 DHT11', spec:'0~50℃ (±2℃), 20~90%RH (±5%), 3.3~5V', pkg:'3P/4P 2.54mm', qty:1, desc:'监测室内温湿度，联动“高温+强光自动遮阳降温”功能并在OLED实时显示。' },
+      { mod:'传感器采集', ref:'R25, C31', name:'单总线拉电阻与退耦电容', spec:'4.7kΩ (R25), 100nF (C31)', pkg:'0603', qty:2, desc:'DHT11单总线空闲态上拉至3.3V，保障PB14微秒级时序通信稳定。' },
+      { mod:'传感器采集', ref:'J7', name:'雨滴感应板接口 (YL-83)', spec:'XH2.54-2P, 外接镀镍FR-04雨滴板', pkg:'XH2.54-2P', qty:1, desc:'放置于窗外，遇雨水导通电阻大幅下降，触发自动关窗帘防止雨水打湿。' },
+      { mod:'传感器采集', ref:'U9', name:'双路电压比较器 LM393DR', spec:'供电2~36V (本板3.3V), 开漏输出', pkg:'SOP-8', qty:1, desc:'将雨滴板分压模拟量与电位器阈值比较，输出干净的数字中断触发信号RAIN_DO至PA1。' },
+      { mod:'传感器采集', ref:'RV1', name:'灵敏度调节精密电位器 3296W', spec:'10kΩ, 25圈微调', pkg:'3296W 直插', qty:1, desc:'用户可旋钮微调下雨报警灵敏度（区分小雨滴与潮湿雾气）。' },
+      { mod:'传感器采集', ref:'R26~R28, R41, C32, LED4', name:'雨滴分压/滤波/报警指示元件', spec:'10kΩ(R26,R28), 1kΩ(R27,R41), 100nF(C32), 黄LED', pkg:'0603 / 0805', qty:6, desc:'构成雨滴传感器分压、PA0(ADC1_IN0)低通滤波、LM393开漏上拉及下雨声光指示。' },
+
+      { mod:'人机交互', ref:'J8', name:'0.96寸 OLED显示屏 (SSD1306)', spec:'128×64像素, 3.3V, I2C接口(地址0x3C)', pkg:'4P 2.54mm排母', qty:1, desc:'挂接I2C1(PB6/PB7)，实时显示窗帘开合度(%)、光照Lux、温湿度、RTC时间、模式与Wi-Fi状态。' },
+      { mod:'人机交互', ref:'R29, R30', name:'I2C1总线专用上拉电阻', spec:'4.7kΩ ±1%, 1/10W', pkg:'0603', qty:2, desc:'为OLED提供独立I2C1上拉，与BH1750(I2C2)物理总线隔离，避免高刷屏阻塞传感器。' },
+      { mod:'人机交互', ref:'U10', name:'38kHz红外遥控接收头 VS1838B', spec:'载波38kHz, 3.3V供电, 接收距离8~10m', pkg:'DIP-3 直插', qty:1, desc:'接PA6(TIM3_CH1硬件输入捕获)精准解码NEC协议红外遥控器，实现客厅远距遥控。' },
+      { mod:'人机交互', ref:'R31, C33, R32', name:'红外电源抗干扰RC滤波与上拉', spec:'100Ω(R31), 47µF/10V(C33), 10kΩ(R32)', pkg:'0603 / Φ5×5', qty:3, desc:'红外接收头对电源纹波极敏感，100Ω+47µF低通滤波可杜绝电机运行时的红外误触发！' },
+      { mod:'人机交互', ref:'BZ1', name:'5V有源蜂鸣器', spec:'DC 5V, 2.7kHz, 85dB, 电流≈25mA', pkg:'Φ12×8.5mm 直插', qty:1, desc:'提供按键操作提示音、窗帘限位到位提示以及下雨自动关窗报警音。' },
+      { mod:'人机交互', ref:'Q1, D5, R35, R36', name:'蜂鸣器三极管驱动与续流保护', spec:'S8050(NPN), 1N4148续流, 1kΩ基极(R35), 10kΩ下拉(R36)', pkg:'SOT-23 / SOD-123 / 0603', qty:4, desc:'PA7高电平导通S8050驱动5V蜂鸣器；R36防止上电复位期间误响；D5吸收线圈关断反峰。' },
+      { mod:'人机交互', ref:'LED5, LED6, R33, R34', name:'模式与联网状态LED指示', spec:'绿灯AUTO(PA11), 蓝灯WIFI(PA12), 470Ω限流×2', pkg:'0805 / 0603', qty:4, desc:'面板直观显示当前处于自动模式(LED5)及Wi-Fi云端在线状态(LED6)。' },
+      { mod:'人机交互', ref:'SW2~SW5', name:'4路独立功能轻触按键', spec:'6×6×5mm, 开/关/模式/设置', pkg:'SMD / DIP-4', qty:4, desc:'分别接PB5(手动开)、PB8(手动关)、PB9(切换自动/手动/定时)、PB15(阈值与定时设置)。' },
+      { mod:'人机交互', ref:'R37~R40, C34~C37', name:'按键上拉与硬件消抖电容', spec:'10kΩ上拉×4, 100nF消抖电容×4', pkg:'0603', qty:8, desc:'构成1ms硬件RC消抖配合软件滤波，按键手感清脆不连击。' }
+    ];
+
+    const PINOUT_DATA = [
+      { n:1,  pin:'VBAT',  alt:'RTC后备电源', net:'VBAT_NET',    cat:'pwr', desc:'经BAT54C双二极管由+3.3V与CR1220无缝供电' },
+      { n:2,  pin:'PC13',  alt:'GPIO_Out',    net:'LED_SYS',     cat:'hmi', desc:'系统运行心跳蓝灯(低电平点亮，1kΩ限流1.3mA<3mA)' },
+      { n:3,  pin:'PC14',  alt:'OSC32_IN',    net:'LSE_IN',      cat:'clk', desc:'32.768kHz RTC外部低速晶振输入(配10pF)' },
+      { n:4,  pin:'PC15',  alt:'OSC32_OUT',   net:'LSE_OUT',     cat:'clk', desc:'32.768kHz RTC外部低速晶振输出(配10pF)' },
+      { n:5,  pin:'PD0',   alt:'OSC_IN',      net:'HSE_IN',      cat:'clk', desc:'8MHz主时钟晶振输入(配20pF，倍频至72MHz)' },
+      { n:6,  pin:'PD1',   alt:'OSC_OUT',     net:'HSE_OUT',     cat:'clk', desc:'8MHz主时钟晶振输出(配20pF)' },
+      { n:7,  pin:'NRST',  alt:'RESET',       net:'NRST',        cat:'clk', desc:'硬件复位引脚(10kΩ上拉+100nF电容+SW1复位键)' },
+      { n:8,  pin:'VSSA',  alt:'模拟地',       net:'GND',         cat:'pwr', desc:'ADC模拟参考地，与系统数字GND单点共地' },
+      { n:9,  pin:'VDDA',  alt:'模拟电源',     net:'+3.3V_A',     cat:'pwr', desc:'经FB1磁珠与1µF+100nF滤波的纯净3.3V模拟电源' },
+      { n:10, pin:'PA0',   alt:'ADC1_IN0',    net:'RAIN_AO',     cat:'sen', desc:'雨滴感应板模拟湿度采集(判断雨势大小)' },
+      { n:11, pin:'PA1',   alt:'EXTI1',       net:'RAIN_DO',     cat:'sen', desc:'LM393雨滴阈值比较器数字中断输出(高电平触发)' },
+      { n:12, pin:'PA2',   alt:'USART2_TX',   net:'ESP_RXD',     cat:'com', desc:'接ESP-01S Wi-Fi模块RXD(115200bps通信)' },
+      { n:13, pin:'PA3',   alt:'USART2_RX',   net:'ESP_TXD',     cat:'com', desc:'接ESP-01S Wi-Fi模块TXD' },
+      { n:14, pin:'PA4',   alt:'GPIO_Out',    net:'ESP_RST',     cat:'com', desc:'控制ESP-01S硬件复位(断网重连自恢复)' },
+      { n:15, pin:'PA5',   alt:'Reserved',    net:'NC',          cat:'nc',  desc:'备用扩展IO(可扩展雨滴分时供电或语音识别模块)' },
+      { n:16, pin:'PA6',   alt:'TIM3_CH1',    net:'IR_RX',       cat:'hmi', desc:'接VS1838B红外接收头OUT(硬件输入捕获解码NEC)' },
+      { n:17, pin:'PA7',   alt:'GPIO_Out',    net:'BUZZER_CTRL', cat:'hmi', desc:'高电平驱动S8050三极管使5V有源蜂鸣器发声' },
+      { n:18, pin:'PB0',   alt:'EXTI0',       net:'LIMIT_OPEN',  cat:'mot', desc:'全开行程限位开关(低电平有效，触发硬件急停)' },
+      { n:19, pin:'PB1',   alt:'EXTI1/GPIO',  net:'LIMIT_CLOSE', cat:'mot', desc:'全关行程限位开关(低电平有效，触发硬件急停)' },
+      { n:20, pin:'PB2',   alt:'BOOT1',       net:'BOOT1',       cat:'clk', desc:'经10kΩ下拉至GND，确保从Flash启动' },
+      { n:21, pin:'PB10',  alt:'I2C2_SCL',    net:'BH1750_SCL',  cat:'sen', desc:'BH1750数字光照传感器I2C2时钟线(4.7kΩ上拉)' },
+      { n:22, pin:'PB11',  alt:'I2C2_SDA',    net:'BH1750_SDA',  cat:'sen', desc:'BH1750数字光照传感器I2C2数据线(4.7kΩ上拉)' },
+      { n:23, pin:'VSS_1', alt:'数字地',       net:'GND',         cat:'pwr', desc:'芯片数字地1' },
+      { n:24, pin:'VDD_1', alt:'数字电源',     net:'+3.3V',       cat:'pwr', desc:'主供电+3.3V(紧贴放置C20 100nF退耦电容)' },
+      { n:25, pin:'PB12',  alt:'GPIO_Out',    net:'MOT_EN',      cat:'mot', desc:'A4988使能~ENABLE(低电平使能，10kΩ上拉防上电抖动)' },
+      { n:26, pin:'PB13',  alt:'GPIO_Out',    net:'MOT_DIR',     cat:'mot', desc:'A4988方向DIR(高电平正转开窗帘，低电平反转关窗帘)' },
+      { n:27, pin:'PB14',  alt:'GPIO_OD/IO',  net:'DHT11_DATA',  cat:'sen', desc:'DHT11温湿度传感器单总线通信(4.7kΩ上拉)' },
+      { n:28, pin:'PB15',  alt:'GPIO_In',     net:'KEY_SET',     cat:'hmi', desc:'参数/阈值/定时设置按键SW5(低电平有效，带RC消抖)' },
+      { n:29, pin:'PA8',   alt:'TIM1_CH1',    net:'MOT_STEP',    cat:'mot', desc:'A4988脉冲STEP(硬件PWM精准发脉冲实现S型加减速)' },
+      { n:30, pin:'PA9',   alt:'USART1_TX',   net:'UART1_TX',    cat:'com', desc:'接CH340C RXD(支持串口打印调试与Bootloader ISP下载)' },
+      { n:31, pin:'PA10',  alt:'USART1_RX',   net:'UART1_RX',    cat:'com', desc:'接CH340C TXD' },
+      { n:32, pin:'PA11',  alt:'GPIO_Out',    net:'LED_AUTO',    cat:'hmi', desc:'自动模式状态绿灯(470Ω限流，低电平点亮)' },
+      { n:33, pin:'PA12',  alt:'GPIO_Out',    net:'LED_WIFI',    cat:'hmi', desc:'Wi-Fi在线状态蓝灯(470Ω限流，低电平点亮)' },
+      { n:34, pin:'PA13',  alt:'SWDIO',       net:'SWDIO',       cat:'com', desc:'SWD在线仿真数据线(接J3烧录口)' },
+      { n:35, pin:'VSS_2', alt:'数字地',       net:'GND',         cat:'pwr', desc:'芯片数字地2' },
+      { n:36, pin:'VDD_2', alt:'数字电源',     net:'+3.3V',       cat:'pwr', desc:'主供电+3.3V(紧贴放置C21 100nF退耦电容)' },
+      { n:37, pin:'PA14',  alt:'SWCLK',       net:'SWCLK',       cat:'com', desc:'SWD在线仿真时钟线(接J3烧录口)' },
+      { n:38, pin:'PA15',  alt:'JTDI',        net:'NC',          cat:'nc',  desc:'JTAG默认占用引脚，留空避免重映射冲突' },
+      { n:39, pin:'PB3',   alt:'JTDO',        net:'NC',          cat:'nc',  desc:'JTAG默认占用引脚，留空避免重映射冲突' },
+      { n:40, pin:'PB4',   alt:'NJTRST',      net:'NC',          cat:'nc',  desc:'JTAG默认占用引脚，留空避免重映射冲突' },
+      { n:41, pin:'PB5',   alt:'GPIO_In',     net:'KEY_OPEN',    cat:'hmi', desc:'手动开窗帘按键SW2(低电平有效，10kΩ+100nF消抖)' },
+      { n:42, pin:'PB6',   alt:'I2C1_SCL',    net:'OLED_SCL',    cat:'com', desc:'0.96寸OLED(SSD1306) I2C1时钟线(4.7kΩ上拉)' },
+      { n:43, pin:'PB7',   alt:'I2C1_SDA',    net:'OLED_SDA',    cat:'com', desc:'0.96寸OLED(SSD1306) I2C1数据线(4.7kΩ上拉)' },
+      { n:44, pin:'BOOT0', alt:'BOOT0',       net:'BOOT0',       cat:'clk', desc:'经10kΩ下拉至GND，SW_BOOT可切换高电平进入ISP' },
+      { n:45, pin:'PB8',   alt:'GPIO_In',     net:'KEY_CLOSE',   cat:'hmi', desc:'手动关窗帘按键SW3(低电平有效，10kΩ+100nF消抖)' },
+      { n:46, pin:'PB9',   alt:'GPIO_In',     net:'KEY_MODE',    cat:'hmi', desc:'模式切换按键SW4(自动/手动/定时循环切换)' },
+      { n:47, pin:'VSS_3', alt:'数字地',       net:'GND',         cat:'pwr', desc:'芯片数字地3' },
+      { n:48, pin:'VDD_3', alt:'数字电源',     net:'+3.3V',       cat:'pwr', desc:'主供电+3.3V(紧贴放置C22 100nF退耦电容)' }
+    ];
+
+    const MODULE_INFO = {
+      all: {
+        badge: '系统总览',
+        title: 'STM32F103C8T6 智能窗帘控制系统总架构',
+        summary: '采用“DC 12V→5V→3.3V 三级供电 + STM32核心控制 + A4988高精度静音步进驱动 + 光照/温湿/雨滴多传感融合 + Wi-Fi/红外/按键多模交互”全套工业级架构。',
+        specs: [
+          ['供电架构', 'DC 12V/2A输入 → LM2596S-5.0 Buck (5V/3A) → AMS1117-3.3 LDO (3.3V/1A)；支持USB Type-C独立调试供电'],
+          ['控制核心', 'STM32F103C8T6 (72MHz Cortex-M3)，双晶振(8MHz HSE + 32.768kHz LSE带CR1220断电走时RTC)'],
+          ['运动执行', 'A4988 (1/16静音细分) + 42步进电机(17HS4401)，TIM1_CH1硬件脉冲控步 + 全开/全关双限位保护'],
+          ['环境感知', 'BH1750数字光照(I2C2) + DHT11温湿度(单总线) + YL-83/LM393雨滴(ADC+外部中断双检测)'],
+          ['人机与互联', '0.96" OLED(I2C1) + ESP-01S Wi-Fi(USART2) + VS1838B红外(TIM3捕获) + 4按键 + 5V蜂鸣器']
+        ],
+        tips: '点击原理图中的任意虚线功能模块框，或直接点击具体芯片（如 U1、U2、U6、U9），这里会立刻显示该器件的详细配置参数！'
+      },
+      power: {
+        badge: '模块 1 · 电源管理',
+        title: '三级电源管理电路 (12V → 5V → 3.3V)',
+        summary: '完整具备过流自恢复保险(F1)、防反接肖特基(D1)、TVS浪涌防护(D6)、高效Buck降压(U2)及低纹波LDO(U3)，避免12V直降3.3V的过热烧毁风险。',
+        specs: [
+          ['+12V_MOT 轨', '专供A4988 VMOT驱动42步进电机，经470µF电解电容储能与SMBJ15A吸收电机反峰'],
+          ['+5V 轨 (LM2596S)', '效率~82%，33µH/3.5A屏蔽电感+SS34续流，供AMS1117与5V有源蜂鸣器'],
+          ['USB调试防倒灌', 'VBUS_5V经SS14肖特基二极管OR接入+5V，单独插USB可调试程序，插12V自动主供电'],
+          ['+3.3V 轨 (AMS1117)', '压差仅1.7V，输出配22µF钽电容保证环路稳定，满载温升安全可控']
+        ],
+        tips: 'PCB布线时，LM2596S的Pin2、D2(SS34)和L1(33µH)组成的开关环路面积务必最小化，且+12V大电流地与3.3V模拟/数字地单点汇合。'
+      },
+      usb: {
+        badge: '模块 2 · USB与下载',
+        title: 'USB Type-C 供电 + CH340C 串口 + SWD 调试接口',
+        summary: '支持 ST-Link SWD 高速仿真（主推）与 USB Type-C 串口日志/ISP双通道下载，内建USB-C CC 5.1kΩ规范下拉电阻。',
+        specs: [
+          ['Type-C CC下拉', 'CC1/CC2各接5.1kΩ 1%电阻至GND，确保C-to-C线与PD充电器正常输出5V'],
+          ['CH340C (免晶振)', 'VCC(Pin16)与V3(Pin4)共接+3.3V，直接输出3.3V TTL电平对接STM32 PA9/PA10'],
+          ['SWD 4线接口', '仅占用PA13(SWDIO)、PA14(SWCLK)，解放其余JTAG引脚无重映射负担']
+        ],
+        tips: 'R5/R6(100Ω)串联在USART1收发线上，既能阻尼信号反射，又可防止拔掉主电源时电脑USB通过RX/TX向MCU倒灌电流。'
+      },
+      wifi: {
+        badge: '模块 3 · Wi-Fi通信',
+        title: 'ESP-01S (ESP8266) 物联网无线通信模块',
+        summary: '通过 USART2 (PA2/PA3) 与 STM32 通信，支持 MQTT/TCP 协议接入阿里云、巴法云或微信小程序，实现远程控制与开合度实时上报。',
+        specs: [
+          ['射频峰值退耦', '紧贴VCC引脚并联100µF电解(C12)+100nF陶瓷(C13)，吸收350mA Wi-Fi发射瞬时脉冲'],
+          ['硬件自恢复复位', 'ESP_RST由PA4控制并经10kΩ上拉，网络异常看门狗超时时可由STM32硬重启Wi-Fi'],
+          ['启动引脚固化', 'CH_PD与GPIO0各接10kΩ上拉电阻至+3.3V，确保每次上电稳定进入正常AT/固件运行态']
+        ],
+        tips: 'PCB布局时，ESP-01S 的板载 PCB 天线区域应伸出主板边缘或保持下方所有铜皮净空，避免金属遮挡衰减信号。'
+      },
+      mcu: {
+        badge: '模块 4 · 主控核心',
+        title: 'STM32F103C8T6 最小系统 (双晶振 + RTC断电保持)',
+        summary: '包含72MHz高速HSE主时钟、32.768kHz LSE定时时钟、CR1220断电后备供电、硬件RC复位、BOOT启动选择及VDDA磁珠隔离退耦。',
+        specs: [
+          ['HSE 8MHz + LSE 32.768kHz', 'Y1配20pF负载电容，Y2配10pF负载电容，支撑高精度PWM步进时序与日历定时开关窗帘'],
+          ['VBAT 电池无缝切换', '经BAT54C共阴极双肖特基二极管隔离+3.3V与CR1220电池，严防主电源反充锂电池'],
+          ['VDDA 磁珠隔离', '通过FB1(600Ω@100MHz) + 1µF + 100nF生成纯净+3.3V_A，大幅提升雨滴ADC抗干扰能力'],
+          ['PC13 限流细节', '数据手册规定PC13最大灌电流仅3mA，心跳灯LED3采用1kΩ限流(约1.3mA)完全合规']
+        ],
+        tips: 'C20/C21/C22(100nF)必须紧靠STM32三个VDD引脚（Pin24/36/48）就近接地；晶振Y1/Y2下方严禁走高频信号线并加包地保护。'
+      },
+      motor: {
+        badge: '模块 5 · 电机与限位',
+        title: 'A4988 步进电机驱动 + 双行程限位保护电路',
+        summary: '采用 TIM1_CH1 硬件定时器向 A4988 发送精确脉冲实现 0~100% 任意开合定位与 S 型静音加减速，配合双端限位开关确保机械安全。',
+        specs: [
+          ['A4988 1/16静音细分', 'SW_MS 3位拨码默认全高(1/16细分，3200步/圈)，运行极低噪音，消除窗帘共振'],
+          ['电流设定公式', '旋转A4988板上电位器调VREF：I_max = VREF / (8 × R_cs)，若R_cs=0.1Ω，设VREF=0.8V即限流1.0A'],
+          ['VMOT 必加防浪涌电容', 'C25(100µF/25V低ESR)紧贴VMOT-GND，吸收热插拔与制动反峰，缺失极易烧毁A4988'],
+          ['双端硬件RC消抖限位', 'PB0(全开)/PB1(全关)各配10kΩ上拉+1kΩ+100nF滤波，撞击限位瞬时外部中断急停并归零步数']
+        ],
+        tips: '轻载桌面教学演示方案：若无需拉动真实窗帘，可将U6+42电机替换为低成本 ULN2003A + 5V 28BYJ-48步进电机（使用4个GPIO四相八拍驱动）。'
+      },
+      sensors: {
+        badge: '模块 6 · 多传感采集',
+        title: 'BH1750 光照 + DHT11 温湿度 + YL-83/LM393 雨滴检测',
+        summary: '三路环境传感协同决策：清晨光照达阈值自动开窗帘、午后高温强光自动半关遮阳、检测到室外降雨立即触发自动关窗帘并蜂鸣提示。',
+        specs: [
+          ['BH1750FVI (I2C2)', 'PB10/PB11独立I2C2总线(4.7kΩ上拉)，ADDR接地地址0x23，直接输出1~65535 Lux真实照度值'],
+          ['DHT11 温湿度', 'PB14单总线+4.7kΩ上拉，3.3V直供，采样周期≥2s，用于高温遮阳联动与室内环境监测'],
+          ['YL-83 + LM393 雨滴', '双路输出：PA0(ADC1_IN0)测模拟湿度判断雨量大小，PA1(EXTI1)接LM393比较器输出实现下雨秒级响应'],
+          ['灵敏度硬件微调', '通过3296W 10kΩ精密电位器RV1设置比较阈值，黄灯LED4同步指示触发状态']
+        ],
+        tips: '雨滴感应板长期通直流易电化学腐蚀，工程进阶优化可将R26上端改为由备用脚PA5分时脉冲供电（每2秒通电采样10ms），寿命延长10倍以上！'
+      },
+      hmi: {
+        badge: '模块 7 · 人机交互与报警',
+        title: 'OLED显示 + 红外遥控 + 4独立按键 + 蜂鸣器 + 状态灯',
+        summary: '提供完整的本地离线操控与状态反馈能力，即使断网也能通过物理按键、红外遥控器自如操控并直观查看系统状态。',
+        specs: [
+          ['0.96" OLED (I2C1)', '独立挂载PB6/PB7(4.7kΩ上拉，地址0x3C)，显示开合百分比进度条、Lux、温湿度、RTC时钟与模式'],
+          ['VS1838B 红外防干扰', '接PA6(TIM3_CH1输入捕获)，供电端必加100Ω(R31)+47µF(C33)RC滤波，彻底杜绝电机干扰导致的遥控失灵'],
+          ['5V蜂鸣器驱动', 'PA7→1kΩ→S8050 NPN驱动5V蜂鸣器，加10kΩ基极下拉防复位误响、1N4148防反向电动势击穿三极管'],
+          ['4路硬件消抖按键', 'SW2(开)/SW3(关)/SW4(模式)/SW5(设置)均配10kΩ上拉+100nF消抖电容，触发清晰可靠']
+        ],
+        tips: '系统工作模式支持：①自动光温雨控模式、②手动/红外/APP远程点动模式、③RTC每日定时模式，一键(SW4)循环切换。'
+      }
+    };
+
+    // =========================================================================
+    // 2. EDA VECTOR SCHEMATIC ENGINE (VERIFIED ZERO-OVERLAP 2400×1600)
+    // =========================================================================
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    let isClassicPaper = true;
+
+    function getThemeColors() {
+      if (isClassicPaper) {
+        return {
+          bg: '#fcfcf8', grid: '#ecece2', border: '#1e293b',
+          blockBg: '#ffffff', blockStroke: '#94a3b8',
+          blockTitleBg: '#1e3a5f', blockTitleText: '#ffffff',
+          wire: '#0f766e', pwrWire: '#dc2626', gndWire: '#334155',
+          icFill: '#fef9c3', icStroke: '#991b1b', compStroke: '#1e3a8a',
+          refText: '#b91c1c', valText: '#1d4ed8', pinText: '#0f172a', pinNum: '#64748b',
+          netBg: '#e0f2fe', netStroke: '#0284c7', netText: '#0369a1',
+          muted: '#475569', titleBg: '#f8fafc'
+        };
+      } else {
+        return {
+          bg: '#0f172a', grid: '#1e293b', border: '#94a3b8',
+          blockBg: '#111827', blockStroke: '#334155',
+          blockTitleBg: '#2563eb', blockTitleText: '#ffffff',
+          wire: '#2dd4bf', pwrWire: '#f87171', gndWire: '#94a3b8',
+          icFill: '#1e293b', icStroke: '#f59e0b', compStroke: '#60a5fa',
+          refText: '#fb923c', valText: '#38bdf8', pinText: '#f1f5f9', pinNum: '#94a3b8',
+          netBg: '#0c4a6e', netStroke: '#38bdf8', netText: '#bae6fd',
+          muted: '#94a3b8', titleBg: '#1e293b'
+        };
+      }
+    }
+
+    function el(tag, attrs = {}, text = null) {
+      const node = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v !== undefined && v !== null) node.setAttribute(k, String(v));
+      }
+      if (text !== null) node.textContent = text;
+      return node;
+    }
+
+    function buildSchematic() {
+      const C = getThemeColors();
+      const vp = document.getElementById('viewport');
+      vp.innerHTML = '';
+
+      vp.appendChild(el('rect', { x: 0, y: 0, width: 2400, height: 1600, fill: C.bg }));
+      const gridG = el('g', { stroke: C.grid, 'stroke-width': 0.8 });
+      for (let x = 40; x < 2400; x += 40) gridG.appendChild(el('line', { x1: x, y1: 20, x2: x, y2: 1580 }));
+      for (let y = 40; y < 1600; y += 40) gridG.appendChild(el('line', { x1: 20, y1: y, x2: 2380, y2: y }));
+      vp.appendChild(gridG);
+
+      vp.appendChild(el('rect', { x: 14, y: 14, width: 2372, height: 1572, fill: 'none', stroke: C.border, 'stroke-width': 2.5 }));
+      vp.appendChild(el('rect', { x: 22, y: 22, width: 2356, height: 1556, fill: 'none', stroke: C.border, 'stroke-width': 1 }));
+
+      const addWire = (parent, pts, type = 'sig') => {
+        const stroke = type === 'pwr' ? C.pwrWire : type === 'gnd' ? C.gndWire : C.wire;
+        const w = type === 'pwr' ? 2.4 : 1.8;
+        const d = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0]},${p[1]}`).join(' ');
+        parent.appendChild(el('path', { d, fill: 'none', stroke, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+      };
+      const addDot = (parent, x, y, type = 'sig') => {
+        const fill = type === 'pwr' ? C.pwrWire : type === 'gnd' ? C.gndWire : C.wire;
+        parent.appendChild(el('circle', { cx: x, cy: y, r: 3.4, fill }));
+      };
+      const addGND = (parent, x, y) => {
+        const g = el('g', { stroke: C.gndWire, 'stroke-width': 2, 'stroke-linecap': 'round' });
+        g.appendChild(el('line', { x1: x, y1: y, x2: x, y2: y + 10 }));
+        g.appendChild(el('line', { x1: x - 11, y1: y + 10, x2: x + 11, y2: y + 10 }));
+        g.appendChild(el('line', { x1: x - 7, y1: y + 15, x2: x + 7, y2: y + 15 }));
+        g.appendChild(el('line', { x1: x - 3, y1: y + 20, x2: x + 3, y2: y + 20 }));
+        parent.appendChild(g);
+      };
+      const addVCC = (parent, x, y, label = '+3.3V') => {
+        const g = el('g', {});
+        g.appendChild(el('line', { x1: x, y1: y, x2: x, y2: y - 12, stroke: C.pwrWire, 'stroke-width': 2.2 }));
+        g.appendChild(el('line', { x1: x - 9, y1: y - 12, x2: x + 9, y2: y - 12, stroke: C.pwrWire, 'stroke-width': 2.6 }));
+        g.appendChild(el('text', { x, y: y - 16, 'text-anchor': 'middle', fill: C.pwrWire, 'font-size': 12, 'font-weight': 700, 'font-family': 'ui-monospace, monospace' }, label));
+        parent.appendChild(g);
+      };
+      const addNet = (parent, x, y, label, dir = 'right') => {
+        const g = el('g', {});
+        const w = Math.max(58, label.length * 7.6 + 16);
+        let pts, tx;
+        if (dir === 'right') {
+          pts = `${x},${y} ${x+8},${y-9} ${x+w},${y-9} ${x+w},${y+9} ${x+8},${y+9}`;
+          tx = x + 12;
+        } else {
+          pts = `${x},${y} ${x-8},${y-9} ${x-w},${y-9} ${x-w},${y+9} ${x-8},${y+9}`;
+          tx = x - w + 6;
+        }
+        g.appendChild(el('polygon', { points: pts, fill: C.netBg, stroke: C.netStroke, 'stroke-width': 1.3 }));
+        g.appendChild(el('text', { x: tx, y: y + 4, fill: C.netText, 'font-size': 11.5, 'font-weight': 700, 'font-family': 'ui-monospace, monospace' }, label));
+        parent.appendChild(g);
+      };
+      const addResH = (parent, x, y, ref, val, labelPos = 'top') => {
+        const g = el('g', { class: 'sch-comp', 'data-ref': ref });
+        g.appendChild(el('line', { x1: x - 24, y1: y, x2: x - 15, y2: y, stroke: C.compStroke, 'stroke-width': 1.8 }));
+        g.appendChild(el('rect', { x: x - 15, y: y - 6, width: 30, height: 12, fill: C.blockBg, stroke: C.compStroke, 'stroke-width': 1.8, rx: 1 }));
+        g.appendChild(el('line', { x1: x + 15, y1: y, x2: x + 24, y2: y, stroke: C.compStroke, 'stroke-width': 1.8 }));
+        const ry = labelPos === 'top' ? y - 10 : y + 18;
+        const vy = labelPos === 'top' ? y + 19 : y + 31;
+        g.appendChild(el('text', { x, y: ry, 'text-anchor': 'middle', fill: C.refText, 'font-size': 11, 'font-weight': 700 }, ref));
+        g.appendChild(el('text', { x, y: vy, 'text-anchor': 'middle', fill: C.valText, 'font-size': 10.5 }, val));
+        parent.appendChild(g);
+      };
+      const addResV = (parent, x, y, ref, val, side = 'right') => {
+        const g = el('g', { class: 'sch-comp', 'data-ref': ref });
+        g.appendChild(el('line', { x1: x, y1: y - 24, x2: x, y2: y - 15, stroke: C.compStroke, 'stroke-width': 1.8 }));
+        g.appendChild(el('rect', { x: x - 6, y: y - 15, width: 12, height: 30, fill: C.blockBg, stroke: C.compStroke, 'stroke-width': 1.8, rx: 1 }));
+        g.appendChild(el('line', { x1: x, y1: y + 15, x2: x, y2: y + 24, stroke: C.compStroke, 'stroke-width': 1.8 }));
+        const tx = side === 'right' ? x + 10 : x - 10;
+        const anc = side === 'right' ? 'start' : 'end';
+        g.appendChild(el('text', { x: tx, y: y - 2, 'text-anchor': anc, fill: C.refText, 'font-size': 11, 'font-weight': 700 }, ref));
+        g.appendChild(el('text', { x: tx, y: y + 11, 'text-anchor': anc, fill: C.valText, 'font-size': 10.5 }, val));
+        parent.appendChild(g);
+      };
+      const addCapV = (parent, x, y, ref, val, pol = false, side = 'right') => {
+        const g = el('g', { class: 'sch-comp', 'data-ref': ref });
+        g.appendChild(el('line', { x1: x, y1: y - 18, x2: x, y2: y - 4, stroke: C.compStroke, 'stroke-width': 1.8 }));
+        g.appendChild(el('line', { x1: x - 10, y1: y - 4, x2: x + 10, y2: y - 4, stroke: C.compStroke, 'stroke-width': 2.2 }));
+        if (pol) {
+          g.appendChild(el('path', { d: `M${x - 10},${y + 6} Q${x},${y + 1} ${x + 10},${y + 6}`, fill: 'none', stroke: C.compStroke, 'stroke-width': 2.2 }));
+          g.appendChild(el('text', { x: x - 12, y: y - 7, fill: C.pwrWire, 'font-size': 12, 'font-weight': 700 }, '+'));
+        } else {
+          g.appendChild(el('line', { x1: x - 10, y1: y + 4, x2: x + 10, y2: y + 4, stroke: C.compStroke, 'stroke-width': 2.2 }));
+        }
+        g.appendChild(el('line', { x1: x, y1: y + 4, x2: x, y2: y + 18, stroke: C.compStroke, 'stroke-width': 1.8 }));
+        const tx = side === 'right' ? x + 13 : x - 13;
+        const anc = side === 'right' ? 'start' : 'end';
+        g.appendChild(el('text', { x: tx, y: y - 2, 'text-anchor': anc, fill: C.refText, 'font-size': 11, 'font-weight': 700 }, ref));
+        g.appendChild(el('text', { x: tx, y: y + 11, 'text-anchor': anc, fill: C.valText, 'font-size': 10.5 }, val));
+        parent.appendChild(g);
+      };
+      const addDiode = (parent, x, y, dir, ref, val, type = 'std') => {
+        const g = el('g', { class: 'sch-comp', 'data-ref': ref });
+        const inner = el('g', { transform: `translate(${x},${y}) rotate(${dir === 'right' ? 0 : dir === 'down' ? 90 : dir === 'up' ? -90 : 180})` });
+        inner.appendChild(el('line', { x1: -20, y1: 0, x2: -8, y2: 0, stroke: C.compStroke, 'stroke-width': 1.8 }));
+        inner.appendChild(el('polygon', { points: '-8,-8 -8,8 8,0', fill: type === 'led' ? C.icFill : C.blockBg, stroke: C.compStroke, 'stroke-width': 1.8 }));
+        inner.appendChild(el('line', { x1: 8, y1: -8, x2: 8, y2: 8, stroke: C.compStroke, 'stroke-width': 2.2 }));
+        if (type === 'schottky') {
+          inner.appendChild(el('path', { d: 'M8,-8 L12,-8 L12,-5 M8,8 L4,8 L4,5', fill: 'none', stroke: C.compStroke, 'stroke-width': 1.6 }));
+        } else if (type === 'tvs') {
+          inner.appendChild(el('path', { d: 'M8,-8 L12,-11 M8,8 L4,11', fill: 'none', stroke: C.compStroke, 'stroke-width': 1.8 }));
+        } else if (type === 'led') {
+          inner.appendChild(el('path', { d: 'M-2,-11 L4,-17 M2,-17 L4,-17 L4,-15 M4,-8 L10,-14 M8,-14 L10,-14 L10,-12', fill: 'none', stroke: C.refText, 'stroke-width': 1.3 }));
+        }
+        inner.appendChild(el('line', { x1: 8, y1: 0, x2: 20, y2: 0, stroke: C.compStroke, 'stroke-width': 1.8 }));
+        g.appendChild(inner);
+        if (dir === 'right' || dir === 'left') {
+          g.appendChild(el('text', { x, y: y - 13, 'text-anchor': 'middle', fill: C.refText, 'font-size': 11, 'font-weight': 700 }, ref));
+          g.appendChild(el('text', { x, y: y + 20, 'text-anchor': 'middle', fill: C.valText, 'font-size': 10.5 }, val));
+        } else {
+          g.appendChild(el('text', { x: x + 14, y: y - 2, fill: C.refText, 'font-size': 11, 'font-weight': 700 }, ref));
+          g.appendChild(el('text', { x: x + 14, y: y + 11, fill: C.valText, 'font-size': 10.5 }, val));
+        }
+        parent.appendChild(g);
+      };
+      const addInductorH = (parent, x, y, ref, val) => {
+        const g = el('g', { class: 'sch-comp', 'data-ref': ref });
+        g.appendChild(el('line', { x1: x - 28, y1: y, x2: x - 20, y2: y, stroke: C.compStroke, 'stroke-width': 1.8 }));
+        g.appendChild(el('path', { d: `M${x-20},${y} A5,6 0 0,1 ${x-10},${y} A5,6 0 0,1 ${x},${y} A5,6 0 0,1 ${x+10},${y} A5,6 0 0,1 ${x+20},${y}`, fill: 'none', stroke: C.compStroke, 'stroke-width': 2 }));
+        g.appendChild(el('line', { x1: x - 18, y1: y - 10, x2: x + 18, y2: y - 10, stroke: C.compStroke, 'stroke-width': 1.4 }));
+        g.appendChild(el('line', { x1: x + 20, y1: y, x2: x + 28, y2: y, stroke: C.compStroke, 'stroke-width': 1.8 }));
+        g.appendChild(el('text', { x, y: y - 15, 'text-anchor': 'middle', fill: C.refText, 'font-size': 11, 'font-weight': 700 }, ref));
+        g.appendChild(el('text', { x, y: y + 16, 'text-anchor': 'middle', fill: C.valText, 'font-size': 10.5 }, val));
+        parent.appendChild(g);
+      };
+      const addFuseH = (parent, x, y, ref, val) => {
+        const g = el('g', { class: 'sch-comp', 'data-ref': ref });
+        g.appendChild(el('line', { x1: x - 22, y1: y, x2: x + 22, y2: y, stroke: C.compStroke, 'stroke-width': 1.6 }));
+        g.appendChild(el('rect', { x: x - 14, y: y - 6, width: 28, height: 12, fill: 'none', stroke: C.compStroke, 'stroke-width': 1.8, rx: 2 }));
+        g.appendChild(el('text', { x, y: y - 11, 'text-anchor': 'middle', fill: C.refText, 'font-size': 11, 'font-weight': 700 }, ref));
+        g.appendChild(el('text', { x, y: y + 19, 'text-anchor': 'middle', fill: C.valText, 'font-size': 10.5 }, val));
+        parent.appendChild(g);
+      };
+      const addSwitchH = (parent, x, y, ref, val) => {
+        const g = el('g', { class: 'sch-comp', 'data-ref': ref });
+        g.appendChild(el('line', { x1: x - 20, y1: y, x2: x - 10, y2: y, stroke: C.compStroke, 'stroke-width': 1.8 }));
+        g.appendChild(el('circle', { cx: x - 10, cy: y, r: 2.5, fill: C.blockBg, stroke: C.compStroke, 'stroke-width': 1.6 }));
+        g.appendChild(el('line', { x1: x - 8, y1: y - 1, x2: x + 9, y2: y - 10, stroke: C.compStroke, 'stroke-width': 2 }));
+        g.appendChild(el('circle', { cx: x + 10, cy: y, r: 2.5, fill: C.blockBg, stroke: C.compStroke, 'stroke-width': 1.6 }));
+        g.appendChild(el('line', { x1: x + 10, y1: y, x2: x + 20, y2: y, stroke: C.compStroke, 'stroke-width': 1.8 }));
+        g.appendChild(el('text', { x, y: y - 15, 'text-anchor': 'middle', fill: C.refText, 'font-size': 11, 'font-weight': 700 }, ref));
+        g.appendChild(el('text', { x, y: y + 16, 'text-anchor': 'middle', fill: C.valText, 'font-size': 10.5 }, val));
+        parent.appendChild(g);
+      };
+      const addPushBtnV = (parent, x, y, ref, label, side = 'right') => {
+        const g = el('g', { class: 'sch-comp', 'data-ref': ref });
+        g.appendChild(el('line', { x1: x, y1: y - 18, x2: x, y2: y - 8, stroke: C.compStroke, 'stroke-width': 1.8 }));
+        g.appendChild(el('circle', { cx: x, cy: y - 8, r: 2.4, fill: C.blockBg, stroke: C.compStroke, 'stroke-width': 1.6 }));
+        g.appendChild(el('circle', { cx: x, cy: y + 8, r: 2.4, fill: C.blockBg, stroke: C.compStroke, 'stroke-width': 1.6 }));
+        g.appendChild(el('line', { x1: x - 8, y1: y - 8, x2: x - 8, y2: y + 8, stroke: C.compStroke, 'stroke-width': 2 }));
+        g.appendChild(el('line', { x1: x - 14, y1: y, x2: x - 8, y2: y, stroke: C.compStroke, 'stroke-width': 1.8 }));
+        g.appendChild(el('line', { x1: x, y1: y + 8, x2: x, y2: y + 18, stroke: C.compStroke, 'stroke-width': 1.8 }));
+        const tx = side === 'right' ? x + 9 : x - 18;
+        const anc = side === 'right' ? 'start' : 'end';
+        g.appendChild(el('text', { x: tx, y: y - 2, 'text-anchor': anc, fill: C.refText, 'font-size': 11, 'font-weight': 700 }, ref));
+        g.appendChild(el('text', { x: tx, y: y + 11, 'text-anchor': anc, fill: C.valText, 'font-size': 10.5 }, label));
+        parent.appendChild(g);
+      };
+      const addCrystalV = (parent, x, y, ref, val) => {
+        const g = el('g', { class: 'sch-comp', 'data-ref': ref });
+        g.appendChild(el('line', { x1: x, y1: y - 18, x2: x, y2: y - 8, stroke: C.compStroke, 'stroke-width': 1.8 }));
+        g.appendChild(el('line', { x1: x - 9, y1: y - 8, x2: x + 9, y2: y - 8, stroke: C.compStroke, 'stroke-width': 2 }));
+        g.appendChild(el('rect', { x: x - 11, y: y - 4, width: 22, height: 8, fill: C.icFill, stroke: C.compStroke, 'stroke-width': 1.8 }));
+        g.appendChild(el('line', { x1: x - 9, y1: y + 8, x2: x + 9, y2: y + 8, stroke: C.compStroke, 'stroke-width': 2 }));
+        g.appendChild(el('line', { x1: x, y1: y + 8, x2: x, y2: y + 18, stroke: C.compStroke, 'stroke-width': 1.8 }));
+        g.appendChild(el('text', { x: x + 15, y: y - 2, fill: C.refText, 'font-size': 11, 'font-weight': 700 }, ref));
+        g.appendChild(el('text', { x: x + 15, y: y + 11, fill: C.valText, 'font-size': 10.5 }, val));
+        parent.appendChild(g);
+      };
+      const addNPN = (parent, x, y, ref, val) => {
+        const g = el('g', { class: 'sch-comp', 'data-ref': ref });
+        g.appendChild(el('circle', { cx: x + 2, cy: y, r: 16, fill: C.icFill, stroke: C.compStroke, 'stroke-width': 1.6 }));
+        g.appendChild(el('line', { x1: x - 18, y1: y, x2: x - 4, y2: y, stroke: C.compStroke, 'stroke-width': 1.8 }));
+        g.appendChild(el('line', { x1: x - 4, y1: y - 10, x2: x - 4, y2: y + 10, stroke: C.compStroke, 'stroke-width': 2.6 }));
+        g.appendChild(el('line', { x1: x - 4, y1: y - 4, x2: x + 8, y2: y - 13, stroke: C.compStroke, 'stroke-width': 1.8 }));
+        g.appendChild(el('line', { x1: x + 8, y1: y - 13, x2: x + 8, y2: y - 22, stroke: C.compStroke, 'stroke-width': 1.8 }));
+        g.appendChild(el('line', { x1: x - 4, y1: y + 4, x2: x + 8, y2: y + 13, stroke: C.compStroke, 'stroke-width': 1.8 }));
+        g.appendChild(el('polygon', { points: `${x+8},${y+13} ${x+1},${y+12} ${x+4},${y+7}`, fill: C.compStroke }));
+        g.appendChild(el('line', { x1: x + 8, y1: y + 13, x2: x + 8, y2: y + 22, stroke: C.compStroke, 'stroke-width': 1.8 }));
+        g.appendChild(el('text', { x: x + 22, y: y - 2, fill: C.refText, 'font-size': 11, 'font-weight': 700 }, ref));
+        g.appendChild(el('text', { x: x + 22, y: y + 11, fill: C.valText, 'font-size': 10.5 }, val));
+        parent.appendChild(g);
+      };
+      const addIC = (parent, x, y, w, h, ref, part, leftPins = [], rightPins = [], topPins = [], botPins = []) => {
+        const g = el('g', { class: 'sch-comp', 'data-ref': ref });
+        g.appendChild(el('rect', { x, y, width: w, height: h, fill: C.icFill, stroke: C.icStroke, 'stroke-width': 2.2, rx: 3 }));
+        g.appendChild(el('circle', { cx: x + 10, cy: y + 10, r: 3, fill: C.icStroke, opacity: 0.5 }));
+        if (part) {
+          if (topPins.length === 0) {
+            g.appendChild(el('text', { x: x + w / 2, y: y - 8, 'text-anchor': 'middle', fill: C.refText, 'font-size': 13, 'font-weight': 700 }, `${ref}  ${part}`));
+          } else {
+            g.appendChild(el('text', { x: x + w / 2, y: y + 32, 'text-anchor': 'middle', fill: C.refText, 'font-size': 12, 'font-weight': 700 }, `${ref} ${part}`));
+          }
+        }
+        const stub = 18;
+        leftPins.forEach(p => {
+          const py = y + p.yOff;
+          g.appendChild(el('line', { x1: x - stub, y1: py, x2: x, y2: py, stroke: C.icStroke, 'stroke-width': 1.8 }));
+          g.appendChild(el('text', { x: x - 4, y: py - 4, 'text-anchor': 'end', fill: C.pinNum, 'font-size': 10, 'font-family': 'ui-monospace, monospace' }, p.num));
+          g.appendChild(el('text', { x: x + 6, y: py + 4, 'text-anchor': 'start', fill: C.pinText, 'font-size': 11, 'font-weight': 600, 'font-family': 'ui-monospace, monospace' }, p.name));
+        });
+        rightPins.forEach(p => {
+          const py = y + p.yOff;
+          g.appendChild(el('line', { x1: x + w, y1: py, x2: x + w + stub, y2: py, stroke: C.icStroke, 'stroke-width': 1.8 }));
+          g.appendChild(el('text', { x: x + w + 4, y: py - 4, 'text-anchor': 'start', fill: C.pinNum, 'font-size': 10, 'font-family': 'ui-monospace, monospace' }, p.num));
+          g.appendChild(el('text', { x: x + w - 6, y: py + 4, 'text-anchor': 'end', fill: C.pinText, 'font-size': 11, 'font-weight': 600, 'font-family': 'ui-monospace, monospace' }, p.name));
+        });
+        topPins.forEach(p => {
+          const px = x + p.xOff;
+          g.appendChild(el('line', { x1: px, y1: y - stub, x2: px, y2: y, stroke: C.icStroke, 'stroke-width': 1.8 }));
+          g.appendChild(el('text', { x: px + 4, y: y - 5, fill: C.pinNum, 'font-size': 10, 'font-family': 'ui-monospace, monospace' }, p.num));
+          g.appendChild(el('text', { x: px, y: y + 14, 'text-anchor': 'middle', fill: C.pinText, 'font-size': 10.5, 'font-weight': 600, 'font-family': 'ui-monospace, monospace' }, p.name));
+        });
+        botPins.forEach(p => {
+          const px = x + p.xOff;
+          g.appendChild(el('line', { x1: px, y1: y + h, x2: px, y2: y + h + stub, stroke: C.icStroke, 'stroke-width': 1.8 }));
+          g.appendChild(el('text', { x: px + 4, y: y + h + 12, fill: C.pinNum, 'font-size': 10, 'font-family': 'ui-monospace, monospace' }, p.num));
+          g.appendChild(el('text', { x: px, y: y + h - 6, 'text-anchor': 'middle', fill: C.pinText, 'font-size': 10.5, 'font-weight': 600, 'font-family': 'ui-monospace, monospace' }, p.name));
+        });
+        parent.appendChild(g);
+      };
+      const createBlock = (id, x, y, w, h, title) => {
+        const g = el('g', { class: 'sch-block', 'data-module': id });
+        g.appendChild(el('rect', { class: 'block-frame', x, y, width: w, height: h, fill: C.blockBg, stroke: C.blockStroke, 'stroke-width': 1.5, 'stroke-dasharray': '7 4', rx: 6 }));
+        g.appendChild(el('rect', { x, y, width: Math.min(w, title.length * 11 + 28), height: 26, fill: C.blockTitleBg, rx: 4 }));
+        g.appendChild(el('text', { x: x + 12, y: y + 17, fill: C.blockTitleText, 'font-size': 12.5, 'font-weight': 700 }, title));
+        vp.appendChild(g);
+        return g;
+      };
+
+      // BLOCK 1: 电源管理
+      const bPwr = createBlock('power', 38, 38, 1104, 428, '1. 电源管理模块 (DC 12V输入保护 → LM2596S-5.0降压 → AMS1117-3.3 LDO)');
+      addIC(bPwr, 60, 145, 76, 86, 'J1', 'DC-005', [], [{ num: '1', name: '12V+', yOff: 22 }, { num: '2', name: 'GND', yOff: 64 }]);
+      bPwr.appendChild(el('text', { x: 98, y: 193, 'text-anchor': 'middle', fill: C.valText, 'font-size': 11, 'font-weight': 700 }, '12V/2A'));
+      addWire(bPwr, [[154, 209], [175, 209], [175, 345]], 'gnd'); addGND(bPwr, 175, 345);
+      addWire(bPwr, [[154, 167], [172, 167]], 'pwr');
+      addSwitchH(bPwr, 192, 167, 'SW_PWR', 'KCD11 3A');
+      addWire(bPwr, [[212, 167], [234, 167]], 'pwr');
+      addFuseH(bPwr, 256, 167, 'F1', 'PPTC 2A');
+      addWire(bPwr, [[278, 167], [298, 167]], 'pwr');
+      addDiode(bPwr, 318, 167, 'right', 'D1', 'SS34', 'schottky');
+      addWire(bPwr, [[338, 167], [530, 167]], 'pwr');
+
+      addDot(bPwr, 356, 167, 'pwr'); addVCC(bPwr, 356, 130, '+12V_MOT');
+      addWire(bPwr, [[356, 130], [356, 225]], 'pwr');
+      addDiode(bPwr, 356, 245, 'up', 'D6', 'SMBJ15A', 'tvs');
+      addWire(bPwr, [[356, 265], [356, 345]], 'gnd'); addGND(bPwr, 356, 345);
+
+      addDot(bPwr, 424, 167, 'pwr'); addWire(bPwr, [[424, 167], [424, 212]], 'pwr');
+      addCapV(bPwr, 424, 230, 'C1', '470µF/25V', true);
+      addWire(bPwr, [[424, 248], [424, 345]], 'gnd'); addGND(bPwr, 424, 345);
+
+      addDot(bPwr, 490, 167, 'pwr'); addWire(bPwr, [[490, 167], [490, 278]], 'pwr');
+      addCapV(bPwr, 490, 296, 'C2', '100nF', false, 'left');
+      addWire(bPwr, [[490, 314], [490, 345]], 'gnd'); addGND(bPwr, 490, 345);
+
+      addIC(bPwr, 548, 145, 114, 118, 'U2', 'LM2596S-5.0',
+        [{ num: '1', name: 'VIN', yOff: 22 }, { num: '5', name: '~ON/OFF', yOff: 88 }],
+        [{ num: '2', name: 'OUT', yOff: 22 }, { num: '4', name: 'FB', yOff: 88 }],
+        [], [{ num: '3', name: 'GND', xOff: 57 }]
+      );
+      addWire(bPwr, [[530, 233], [516, 233], [516, 345]], 'gnd'); addGND(bPwr, 516, 345);
+      addWire(bPwr, [[605, 281], [605, 345]], 'gnd'); addGND(bPwr, 605, 345);
+
+      addWire(bPwr, [[680, 167], [708, 167]], 'pwr'); addDot(bPwr, 686, 167, 'pwr');
+      addWire(bPwr, [[686, 167], [686, 225]], 'pwr');
+      addDiode(bPwr, 686, 245, 'up', 'D2', 'SS34', 'schottky');
+      addWire(bPwr, [[686, 265], [686, 345]], 'gnd'); addGND(bPwr, 686, 345);
+
+      addInductorH(bPwr, 736, 167, 'L1', '33µH/3.5A');
+      addWire(bPwr, [[764, 167], [906, 167]], 'pwr');
+      addDot(bPwr, 778, 167, 'pwr');
+      addWire(bPwr, [[778, 167], [778, 310], [678, 310], [678, 233]], 'sig');
+      addVCC(bPwr, 778, 125, '+5V'); addWire(bPwr, [[778, 125], [778, 167]], 'pwr');
+
+      addNet(bPwr, 720, 96, 'VBUS_5V', 'left');
+      addWire(bPwr, [[720, 96], [760, 96]], 'pwr');
+      addDiode(bPwr, 780, 96, 'right', 'D3', 'SS14', 'schottky');
+      addWire(bPwr, [[800, 96], [818, 96], [818, 167]], 'pwr'); addDot(bPwr, 818, 167, 'pwr');
+      addWire(bPwr, [[818, 167], [818, 227]], 'pwr');
+      addCapV(bPwr, 818, 245, 'C5', '220µF', true);
+      addWire(bPwr, [[818, 263], [818, 345]], 'gnd'); addGND(bPwr, 818, 345);
+
+      addDot(bPwr, 882, 167, 'pwr'); addWire(bPwr, [[882, 167], [882, 200]], 'pwr');
+      addResV(bPwr, 882, 224, 'R1', '1kΩ', 'right');
+      addWire(bPwr, [[882, 248], [882, 270]], 'sig');
+      addDiode(bPwr, 882, 290, 'down', 'LED1', '5V红', 'led');
+      addWire(bPwr, [[882, 310], [882, 345]], 'gnd'); addGND(bPwr, 882, 345);
+
+      addIC(bPwr, 924, 145, 92, 86, 'U3', 'AMS1117-3.3', [{ num: '3', name: 'VIN', yOff: 22 }], [{ num: '2', name: 'VOUT', yOff: 22 }], [], [{ num: '1', name: 'GND', xOff: 46 }]);
+      addWire(bPwr, [[970, 249], [970, 345]], 'gnd'); addGND(bPwr, 970, 345);
+
+      addWire(bPwr, [[1034, 167], [1092, 167]], 'pwr'); addDot(bPwr, 1052, 167, 'pwr');
+      addVCC(bPwr, 1052, 125, '+3.3V'); addWire(bPwr, [[1052, 125], [1052, 227]], 'pwr');
+      addCapV(bPwr, 1052, 245, 'C9', '22µF钽', true, 'left');
+      addWire(bPwr, [[1052, 263], [1052, 345]], 'gnd'); addGND(bPwr, 1052, 345);
+
+      addWire(bPwr, [[1092, 167], [1092, 200]], 'pwr');
+      addResV(bPwr, 1092, 224, 'R2', '1kΩ', 'right');
+      addWire(bPwr, [[1092, 248], [1092, 270]], 'sig');
+      addDiode(bPwr, 1092, 290, 'down', 'LED2', '3.3V绿', 'led');
+      addWire(bPwr, [[1092, 310], [1092, 345]], 'gnd'); addGND(bPwr, 1092, 345);
+      bPwr.appendChild(el('text', { x: 56, y: 446, fill: C.muted, 'font-size': 11.5 }, '注: 各电源芯片引脚旁均并联100nF高频退耦电容(C3=220µF/C4=100nF靠U2输入, C6=100nF靠L1输出, C7=10µF/C8=100nF靠U3输入, C10=100nF靠U3输出)。'));
+
+      // BLOCK 2: USB + CH340C + SWD
+      const bUsb = createBlock('usb', 1162, 38, 620, 428, '2. USB Type-C 供电 + CH340C 串口 + SWD 下载');
+      addIC(bUsb, 1188, 126, 92, 140, 'J2', 'USB-C 16P', [], [
+        { num: 'A4/B9', name: 'VBUS', yOff: 22 }, { num: 'A6/B6', name: 'D+', yOff: 48 },
+        { num: 'A7/B7', name: 'D-', yOff: 74 }, { num: 'A5', name: 'CC1', yOff: 100 }, { num: 'B5', name: 'CC2', yOff: 124 }
+      ], [], [{ num: 'GND', name: 'SHLD', xOff: 46 }]);
+      addWire(bUsb, [[1234, 284], [1234, 340]], 'gnd'); addGND(bUsb, 1234, 340);
+      addWire(bUsb, [[1298, 148], [1335, 148]], 'pwr'); addNet(bUsb, 1335, 148, 'VBUS_5V', 'right');
+      addWire(bUsb, [[1298, 226], [1322, 226], [1322, 270]], 'sig');
+      addResV(bUsb, 1322, 294, 'R3', '5.1kΩ', 'right');
+      addWire(bUsb, [[1322, 318], [1322, 355]], 'gnd'); addGND(bUsb, 1322, 355);
+      addWire(bUsb, [[1298, 250], [1380, 250], [1380, 270]], 'sig');
+      addResV(bUsb, 1380, 294, 'R4', '5.1kΩ', 'right');
+      addWire(bUsb, [[1380, 318], [1380, 355]], 'gnd'); addGND(bUsb, 1380, 355);
+
+      addIC(bUsb, 1445, 126, 114, 136, 'U4', 'CH340C',
+        [{ num: '5', name: 'UD+', yOff: 48 }, { num: '6', name: 'UD-', yOff: 74 }, { num: '4', name: 'V3', yOff: 106 }],
+        [{ num: '2', name: 'TXD', yOff: 48 }, { num: '3', name: 'RXD', yOff: 92 }],
+        [{ num: '16', name: 'VCC', xOff: 57 }], [{ num: '1', name: 'GND', xOff: 57 }]
+      );
+      addWire(bUsb, [[1298, 174], [1427, 174]], 'sig'); addWire(bUsb, [[1298, 200], [1427, 200]], 'sig');
+      addVCC(bUsb, 1502, 95, '+3.3V'); addWire(bUsb, [[1502, 95], [1502, 108]], 'pwr');
+      addWire(bUsb, [[1427, 232], [1414, 232], [1414, 102], [1502, 102]], 'pwr'); addDot(bUsb, 1502, 102, 'pwr');
+      addWire(bUsb, [[1502, 102], [1600, 102], [1600, 104]], 'pwr');
+      addCapV(bUsb, 1600, 122, 'C11', '100nF');
+      addWire(bUsb, [[1600, 140], [1600, 142]], 'gnd'); addGND(bUsb, 1600, 142);
+      addWire(bUsb, [[1502, 280], [1502, 340]], 'gnd'); addGND(bUsb, 1502, 340);
+
+      addWire(bUsb, [[1577, 174], [1596, 174]], 'sig'); addResH(bUsb, 1620, 174, 'R5', '100Ω');
+      addWire(bUsb, [[1644, 174], [1670, 174]], 'sig'); addNet(bUsb, 1670, 174, 'UART1_RX', 'right');
+      addWire(bUsb, [[1577, 218], [1596, 218]], 'sig'); addResH(bUsb, 1620, 218, 'R6', '100Ω');
+      addWire(bUsb, [[1644, 218], [1670, 218]], 'sig'); addNet(bUsb, 1670, 218, 'UART1_TX', 'right');
+
+      addIC(bUsb, 1576, 300, 82, 114, 'J3', 'SWD 4P', [], [
+        { num: '1', name: '3V3', yOff: 20 }, { num: '2', name: 'SWDIO', yOff: 46 },
+        { num: '3', name: 'SWCLK', yOff: 72 }, { num: '4', name: 'GND', yOff: 98 }
+      ]);
+      addVCC(bUsb, 1695, 315, '+3.3V'); addWire(bUsb, [[1676, 320], [1695, 320], [1695, 315]], 'pwr');
+      addNet(bUsb, 1676, 346, 'SWDIO', 'right'); addNet(bUsb, 1676, 372, 'SWCLK', 'right');
+      addWire(bUsb, [[1676, 398], [1696, 398], [1696, 412]], 'gnd'); addGND(bUsb, 1696, 412);
+
+      // BLOCK 3: ESP-01S Wi-Fi
+      const bWifi = createBlock('wifi', 1802, 38, 560, 428, '3. ESP-01S (ESP8266) Wi-Fi 无线通信模块');
+      addIC(bWifi, 2005, 138, 132, 160, 'U5', 'ESP-01S',
+        [{ num: '1', name: 'GND', yOff: 26 }, { num: '2', name: 'GPIO2', yOff: 62 }, { num: '3', name: 'GPIO0', yOff: 98 }, { num: '4', name: 'RXD', yOff: 134 }],
+        [{ num: '8', name: 'VCC', yOff: 26 }, { num: '7', name: 'RST', yOff: 62 }, { num: '6', name: 'CH_PD', yOff: 98 }, { num: '5', name: 'TXD', yOff: 134 }]
+      );
+      addWire(bWifi, [[1987, 164], [1956, 164], [1956, 200]], 'gnd'); addGND(bWifi, 1956, 200);
+      addVCC(bWifi, 1920, 175, '+3.3V'); addWire(bWifi, [[1920, 175], [1920, 190]], 'pwr');
+      addResV(bWifi, 1920, 214, 'R8', '10kΩ', 'left');
+      addWire(bWifi, [[1920, 238], [1987, 238]], 'sig');
+      addWire(bWifi, [[1920, 272], [1987, 272]], 'sig'); addNet(bWifi, 1920, 272, 'ESP_RXD', 'left');
+
+      addWire(bWifi, [[2155, 164], [2180, 164], [2180, 118], [2302, 118]], 'pwr');
+      addVCC(bWifi, 2180, 96, '+3.3V'); addWire(bWifi, [[2180, 96], [2180, 118]], 'pwr'); addDot(bWifi, 2180, 118, 'pwr');
+      addDot(bWifi, 2230, 118, 'pwr'); addWire(bWifi, [[2230, 118], [2230, 140]], 'pwr');
+      addCapV(bWifi, 2230, 158, 'C12', '100µF', true);
+      addWire(bWifi, [[2230, 176], [2230, 198]], 'gnd'); addGND(bWifi, 2230, 198);
+      addWire(bWifi, [[2302, 118], [2302, 140]], 'pwr');
+      addCapV(bWifi, 2302, 158, 'C13', '100nF', false, 'right');
+      addWire(bWifi, [[2302, 176], [2302, 198]], 'gnd'); addGND(bWifi, 2302, 198);
+
+      addWire(bWifi, [[2155, 200], [2195, 200], [2195, 240], [2255, 240]], 'sig'); addNet(bWifi, 2255, 240, 'ESP_RST', 'right');
+      addWire(bWifi, [[2155, 236], [2180, 236], [2180, 355]], 'sig');
+      addVCC(bWifi, 2115, 325, '+3.3V'); addWire(bWifi, [[2115, 325], [2115, 355], [2128, 355]], 'pwr');
+      addResH(bWifi, 2152, 355, 'R7', '10kΩ'); addWire(bWifi, [[2176, 355], [2180, 355]], 'sig');
+      addDot(bWifi, 2210, 240, 'sig'); addWire(bWifi, [[2210, 240], [2210, 355], [2226, 355]], 'sig');
+      addResH(bWifi, 2250, 355, 'R9', '10kΩ'); addWire(bWifi, [[2274, 355], [2295, 355], [2295, 325]], 'pwr');
+      addVCC(bWifi, 2295, 325, '+3.3V');
+      addWire(bWifi, [[2155, 272], [2255, 272]], 'sig'); addNet(bWifi, 2255, 272, 'ESP_TXD', 'right');
+      bWifi.appendChild(el('text', { x: 1820, y: 446, fill: C.muted, 'font-size': 11.5 }, '注: 天线区净空无铺铜; C12(100µF)就近储能防Wi-Fi发射瞬时掉电; USART2 波特率 115200bps。'));
+
+      // BLOCK 4: STM32F103C8T6 最小系统
+      const bMcu = createBlock('mcu', 38, 486, 1204, 644, '4. STM32F103C8T6 最小系统核心 (LQFP-48)');
+      const mcuLeft = [
+        { num:'2', name:'PC13', yOff:32, net:'LED_SYS' }, { num:'3', name:'PC14-LSE', yOff:60, net:null },
+        { num:'4', name:'PC15-LSE', yOff:88, net:null }, { num:'5', name:'PD0-HSE', yOff:120, net:null },
+        { num:'6', name:'PD1-HSE', yOff:148, net:null }, { num:'7', name:'NRST', yOff:184, net:null },
+        { num:'10', name:'PA0/ADC0', yOff:218, net:'RAIN_AO' }, { num:'11', name:'PA1/EXT1', yOff:246, net:'RAIN_DO' },
+        { num:'12', name:'PA2/TX2', yOff:274, net:'ESP_RXD' }, { num:'13', name:'PA3/RX2', yOff:302, net:'ESP_TXD' },
+        { num:'14', name:'PA4', yOff:330, net:'ESP_RST' }, { num:'16', name:'PA6/T3C1', yOff:358, net:'IR_RX' },
+        { num:'17', name:'PA7', yOff:386, net:'BUZZER_CTRL' }, { num:'18', name:'PB0', yOff:414, net:'LIMIT_OPEN' },
+        { num:'19', name:'PB1', yOff:442, net:'LIMIT_CLOSE' }, { num:'20', name:'PB2/BT1', yOff:470, net:'BOOT1' },
+        { num:'44', name:'BOOT0', yOff:498, net:'BOOT0' }
+      ];
+      const mcuRight = [
+        { num:'29', name:'TIM1/PA8', yOff:32, net:'MOT_STEP' }, { num:'26', name:'PB13', yOff:60, net:'MOT_DIR' },
+        { num:'25', name:'PB12', yOff:88, net:'MOT_EN' }, { num:'30', name:'TX1/PA9', yOff:120, net:'UART1_TX' },
+        { num:'31', name:'RX1/PA10', yOff:148, net:'UART1_RX' }, { num:'34', name:'SWDIO/PA13', yOff:176, net:'SWDIO' },
+        { num:'37', name:'SWCLK/PA14', yOff:204, net:'SWCLK' }, { num:'42', name:'SCL1/PB6', yOff:236, net:'OLED_SCL' },
+        { num:'43', name:'SDA1/PB7', yOff:264, net:'OLED_SDA' }, { num:'21', name:'SCL2/PB10', yOff:296, net:'BH1750_SCL' },
+        { num:'22', name:'SDA2/PB11', yOff:324, net:'BH1750_SDA' }, { num:'27', name:'PB14', yOff:356, net:'DHT11_DATA' },
+        { num:'41', name:'PB5', yOff:388, net:'KEY_OPEN' }, { num:'45', name:'PB8', yOff:416, net:'KEY_CLOSE' },
+        { num:'46', name:'PB9', yOff:444, net:'KEY_MODE' }, { num:'28', name:'PB15', yOff:472, net:'KEY_SET' },
+        { num:'32', name:'PA11', yOff:498, net:'LED_AUTO' }, { num:'33', name:'PA12', yOff:522, net:'LED_WIFI' }
+      ];
+      const mcuTop = [{ num:'1', name:'VBAT', xOff:42 }, { num:'9', name:'VDDA', xOff:100 }, { num:'24', name:'VDD1', xOff:158 }, { num:'36', name:'VDD2', xOff:206 }, { num:'48', name:'VDD3', xOff:252 }];
+      const mcuBot = [{ num:'8', name:'VSSA', xOff:60 }, { num:'23', name:'VSS1', xOff:125 }, { num:'35', name:'VSS2', xOff:190 }, { num:'47', name:'VSS3', xOff:250 }];
+
+      addIC(bMcu, 510, 545, 290, 542, 'U1', '', mcuLeft, mcuRight, mcuTop, mcuBot);
+      bMcu.appendChild(el('text', { x: 655, y: 760, 'text-anchor': 'middle', fill: C.refText, 'font-size': 14.5, 'font-weight': 800 }, 'U1  STM32F103C8T6'));
+      bMcu.appendChild(el('text', { x: 655, y: 782, 'text-anchor': 'middle', fill: C.icStroke, 'font-size': 12.5, 'font-weight': 700 }, 'ARM Cortex-M3 · LQFP-48'));
+      bMcu.appendChild(el('text', { x: 655, y: 804, 'text-anchor': 'middle', fill: C.muted, 'font-size': 11 }, '72MHz · 64KB Flash · 20KB RAM'));
+      bMcu.appendChild(el('text', { x: 655, y: 826, 'text-anchor': 'middle', fill: C.muted, 'font-size': 10 }, '保留未用: PA5(15), PA15(38)'));
+      bMcu.appendChild(el('text', { x: 655, y: 842, 'text-anchor': 'middle', fill: C.muted, 'font-size': 10 }, 'PB3(39), PB4(40)'));
+
+      mcuLeft.forEach(p => { if (p.net) addNet(bMcu, 492, 545 + p.yOff, p.net, 'left'); });
+      mcuRight.forEach(p => { if (p.net) addNet(bMcu, 818, 545 + p.yOff, p.net, 'right'); });
+
+      addNet(bMcu, 552, 518, 'VBAT_NET', 'left'); addWire(bMcu, [[552, 518], [552, 527]], 'pwr');
+      addVCC(bMcu, 610, 516, '+3.3V_A'); addWire(bMcu, [[610, 516], [610, 527]], 'pwr');
+      addWire(bMcu, [[668, 527], [668, 518], [762, 518], [762, 527]], 'pwr');
+      addWire(bMcu, [[716, 518], [716, 527]], 'pwr'); addDot(bMcu, 716, 518, 'pwr'); addVCC(bMcu, 716, 512, '+3.3V');
+      addWire(bMcu, [[570, 1105], [760, 1105]], 'gnd'); addDot(bMcu, 635, 1105, 'gnd'); addDot(bMcu, 700, 1105, 'gnd'); addGND(bMcu, 655, 1105);
+
+      // LSE 32.768kHz
+      addWire(bMcu, [[492, 605], [396, 605]], 'sig'); addWire(bMcu, [[492, 633], [396, 633]], 'sig');
+      addCrystalV(bMcu, 396, 619, 'Y2', '32.768kHz');
+      addDot(bMcu, 396, 605, 'sig'); addDot(bMcu, 396, 633, 'sig');
+      addWire(bMcu, [[396, 605], [346, 605], [346, 575]], 'sig');
+      addCapV(bMcu, 346, 557, 'C16', '10pF', false, 'left');
+      addWire(bMcu, [[346, 539], [346, 530], [322, 530]], 'gnd'); addGND(bMcu, 322, 530);
+      addWire(bMcu, [[396, 633], [346, 633], [346, 648]], 'sig');
+      addCapV(bMcu, 346, 666, 'C17', '10pF', false, 'left');
+      addWire(bMcu, [[346, 684], [346, 692]], 'gnd'); addGND(bMcu, 346, 692);
+
+      // HSE 8MHz
+      addWire(bMcu, [[492, 665], [462, 665], [462, 718], [218, 718]], 'sig');
+      addWire(bMcu, [[492, 693], [472, 693], [472, 746], [218, 746]], 'sig');
+      addCrystalV(bMcu, 218, 732, 'Y1', '8.000MHz');
+      addDot(bMcu, 218, 718, 'sig'); addDot(bMcu, 218, 746, 'sig');
+      addWire(bMcu, [[218, 718], [156, 718], [156, 700]], 'sig');
+      addCapV(bMcu, 156, 682, 'C14', '20pF', false, 'left');
+      addWire(bMcu, [[156, 664], [156, 650], [126, 650]], 'gnd'); addGND(bMcu, 126, 650);
+      addWire(bMcu, [[218, 746], [156, 746], [156, 762]], 'sig');
+      addCapV(bMcu, 156, 780, 'C15', '20pF', false, 'left');
+      addWire(bMcu, [[156, 798], [156, 808]], 'gnd'); addGND(bMcu, 156, 808);
+
+      // NRST
+      addWire(bMcu, [[492, 729], [340, 729], [340, 888], [130, 888]], 'sig');
+      addDot(bMcu, 200, 888, 'sig'); addVCC(bMcu, 200, 825, '+3.3V');
+      addWire(bMcu, [[200, 825], [200, 838]], 'pwr'); addResV(bMcu, 200, 862, 'R10', '10kΩ', 'right');
+      addWire(bMcu, [[200, 886], [200, 916]], 'sig'); addCapV(bMcu, 200, 934, 'C18', '100nF', false, 'right');
+      addWire(bMcu, [[200, 952], [200, 976]], 'gnd'); addGND(bMcu, 200, 976);
+      addWire(bMcu, [[130, 888], [130, 916]], 'sig'); addPushBtnV(bMcu, 130, 934, 'SW1', 'RST', 'left');
+      addWire(bMcu, [[130, 952], [130, 976]], 'gnd'); addGND(bMcu, 130, 976);
+
+      // VBAT Battery + BAT54C
+      addVCC(bMcu, 84, 542, '+3.3V'); addWire(bMcu, [[84, 542], [84, 558], [104, 558]], 'pwr');
+      addDiode(bMcu, 124, 558, 'right', 'D4A', 'BAT54C', 'schottky'); addWire(bMcu, [[144, 558], [186, 558]], 'pwr');
+      bMcu.appendChild(el('rect', { x: 58, y: 602, width: 42, height: 22, fill: C.icFill, stroke: C.compStroke, 'stroke-width': 1.6, rx: 2, class: 'sch-comp', 'data-ref': 'BT1' }));
+      bMcu.appendChild(el('text', { x: 79, y: 617, 'text-anchor': 'middle', fill: C.refText, 'font-size': 10, 'font-weight': 700 }, 'BT1 3V'));
+      addWire(bMcu, [[58, 613], [48, 613], [48, 636]], 'gnd'); addGND(bMcu, 48, 636);
+      addWire(bMcu, [[100, 613], [104, 613]], 'pwr');
+      addDiode(bMcu, 124, 613, 'right', 'D4B', 'CR1220', 'schottky');
+      addWire(bMcu, [[144, 613], [164, 613], [164, 558]], 'pwr'); addDot(bMcu, 164, 558, 'pwr');
+      addNet(bMcu, 186, 558, 'VBAT_NET', 'right');
+
+      // VDDA FB1 + Decoupling + BOOT + LED3
+      addVCC(bMcu, 980, 560, '+3.3V'); addWire(bMcu, [[980, 560], [980, 578], [1004, 578]], 'pwr');
+      addInductorH(bMcu, 1032, 578, 'FB1', '600Ω磁珠');
+      addWire(bMcu, [[1060, 578], [1165, 578]], 'pwr'); addVCC(bMcu, 1165, 560, '+3.3V_A'); addWire(bMcu, [[1165, 560], [1165, 578]], 'pwr');
+      addDot(bMcu, 1098, 578, 'pwr'); addWire(bMcu, [[1098, 578], [1098, 600]], 'pwr'); addCapV(bMcu, 1098, 618, 'C23', '1µF');
+      addWire(bMcu, [[1098, 636], [1098, 654]], 'gnd'); addGND(bMcu, 1098, 654);
+      addWire(bMcu, [[1165, 578], [1165, 600]], 'pwr'); addCapV(bMcu, 1165, 618, 'C24', '100nF');
+      addWire(bMcu, [[1165, 636], [1165, 654]], 'gnd'); addGND(bMcu, 1165, 654);
+
+      addVCC(bMcu, 1075, 706, '+3.3V'); addWire(bMcu, [[975, 718], [1185, 718]], 'pwr');
+      addWire(bMcu, [[1075, 706], [1075, 718]], 'pwr'); addDot(bMcu, 1075, 718, 'pwr');
+      [['C19', 975], ['C20', 1045], ['C21', 1115], ['C22', 1185]].forEach(([cref, cx]) => {
+        addDot(bMcu, cx, 718, 'pwr'); addWire(bMcu, [[cx, 718], [cx, 738]], 'pwr');
+        addCapV(bMcu, cx, 756, cref, '100nF'); addWire(bMcu, [[cx, 774], [cx, 792]], 'gnd'); addGND(bMcu, cx, 792);
+      });
+
+      addNet(bMcu, 1020, 868, 'BOOT0', 'left'); addWire(bMcu, [[1020, 868], [1095, 868]], 'sig');
+      addDot(bMcu, 1045, 868, 'sig'); addWire(bMcu, [[1045, 868], [1045, 882]], 'sig');
+      addResV(bMcu, 1045, 906, 'R11', '10kΩ', 'left'); addWire(bMcu, [[1045, 930], [1045, 945]], 'gnd'); addGND(bMcu, 1045, 945);
+      addSwitchH(bMcu, 1115, 868, 'SW_BOOT', 'ISP模式'); addWire(bMcu, [[1135, 868], [1168, 868], [1168, 845]], 'pwr'); addVCC(bMcu, 1168, 845, '+3.3V');
+      addNet(bMcu, 1020, 995, 'BOOT1', 'left'); addWire(bMcu, [[1020, 995], [1045, 995], [1045, 1012]], 'sig');
+      addResV(bMcu, 1045, 1036, 'R12', '10kΩ', 'right'); addWire(bMcu, [[1045, 1060], [1045, 1082]], 'gnd'); addGND(bMcu, 1045, 1082);
+
+      addVCC(bMcu, 1168, 950, '+3.3V'); addWire(bMcu, [[1168, 950], [1168, 964]], 'pwr');
+      addResV(bMcu, 1168, 988, 'R13', '1kΩ', 'right'); addWire(bMcu, [[1168, 1012], [1168, 1026]], 'sig');
+      addDiode(bMcu, 1168, 1046, 'down', 'LED3', 'SYS蓝', 'led');
+      addWire(bMcu, [[1168, 1066], [1168, 1094], [1150, 1094]], 'sig'); addNet(bMcu, 1150, 1094, 'LED_SYS', 'left');
+
+      // BLOCK 5: A4988 + Limit Switches
+      const bMot = createBlock('motor', 1262, 486, 1100, 644, '5. 步进电机驱动模块 (A4988 1/16静音细分 + 42步进电机) 与双行程限位保护');
+      addIC(bMot, 1495, 580, 155, 322, 'U6', 'A4988 StepStick',
+        [{ num: '1', name: '~ENABLE', yOff: 32 }, { num: '2', name: 'MS1', yOff: 72 }, { num: '3', name: 'MS2', yOff: 112 }, { num: '4', name: 'MS3', yOff: 152 }, { num: '5', name: '~RESET', yOff: 192 }, { num: '6', name: '~SLEEP', yOff: 224 }, { num: '7', name: 'STEP', yOff: 262 }, { num: '8', name: 'DIR', yOff: 298 }],
+        [{ num: '16', name: 'VMOT', yOff: 32 }, { num: '15', name: 'GND', yOff: 72 }, { num: '14', name: '2B', yOff: 118 }, { num: '13', name: '2A', yOff: 156 }, { num: '12', name: '1A', yOff: 194 }, { num: '11', name: '1B', yOff: 232 }, { num: '10', name: 'VDD', yOff: 268 }, { num: '9', name: 'GND', yOff: 298 }]
+      );
+      addWire(bMot, [[1477, 612], [1375, 612]], 'sig'); addNet(bMot, 1375, 612, 'MOT_EN', 'left');
+      addDot(bMot, 1425, 612, 'sig'); addVCC(bMot, 1425, 540, '+3.3V');
+      addWire(bMot, [[1425, 540], [1425, 554]], 'pwr'); addResV(bMot, 1425, 578, 'R14', '10kΩ', 'left'); addWire(bMot, [[1425, 602], [1425, 612]], 'sig');
+
+      bMot.appendChild(el('rect', { x: 1326, y: 638, width: 46, height: 110, fill: C.icFill, stroke: C.compStroke, 'stroke-width': 1.8, rx: 3, class: 'sch-comp', 'data-ref': 'SW_MS' }));
+      bMot.appendChild(el('text', { x: 1349, y: 632, 'text-anchor': 'middle', fill: C.refText, 'font-size': 11, 'font-weight': 700 }, 'SW_MS'));
+      bMot.appendChild(el('text', { x: 1349, y: 688, 'text-anchor': 'middle', fill: C.valText, 'font-size': 10, 'font-weight': 700 }, '1/16'));
+      bMot.appendChild(el('text', { x: 1349, y: 702, 'text-anchor': 'middle', fill: C.valText, 'font-size': 10, 'font-weight': 700 }, '细分'));
+      addVCC(bMot, 1300, 650, '+3.3V'); addWire(bMot, [[1300, 650], [1300, 732]], 'pwr');
+      [652, 692, 732].forEach((py, idx) => {
+        addWire(bMot, [[1300, py], [1326, py]], 'pwr'); addDot(bMot, 1300, py, 'pwr');
+        addWire(bMot, [[1372, py], [1392, py]], 'sig'); addResH(bMot, 1416, py, `R${15+idx}`, '10kΩ'); addWire(bMot, [[1440, py], [1477, py]], 'sig');
+      });
+      addWire(bMot, [[1477, 772], [1455, 772], [1455, 804], [1477, 804]], 'sig');
+      addDot(bMot, 1455, 788, 'sig'); addWire(bMot, [[1455, 788], [1440, 788]], 'sig');
+      addResH(bMot, 1416, 788, 'R18', '10kΩ'); addWire(bMot, [[1392, 788], [1368, 788], [1368, 780]], 'pwr'); addVCC(bMot, 1368, 780, '+3.3V');
+      addWire(bMot, [[1477, 842], [1385, 842]], 'sig'); addNet(bMot, 1385, 842, 'MOT_STEP', 'left');
+      addWire(bMot, [[1477, 878], [1385, 878]], 'sig'); addNet(bMot, 1385, 878, 'MOT_DIR', 'left');
+
+      addWire(bMot, [[1668, 612], [1822, 612]], 'pwr'); addVCC(bMot, 1706, 566, '+12V_MOT');
+      addWire(bMot, [[1706, 566], [1706, 612]], 'pwr'); addDot(bMot, 1706, 612, 'pwr');
+      addDot(bMot, 1735, 612, 'pwr'); addWire(bMot, [[1735, 612], [1735, 622]], 'pwr'); addCapV(bMot, 1735, 640, 'C25', '100µF', true); addWire(bMot, [[1735, 658], [1735, 672]], 'gnd');
+      addWire(bMot, [[1822, 612], [1822, 622]], 'pwr'); addCapV(bMot, 1822, 640, 'C26', '100nF'); addWire(bMot, [[1822, 658], [1822, 672]], 'gnd');
+      addWire(bMot, [[1668, 652], [1695, 652], [1695, 672], [1822, 672]], 'gnd'); addDot(bMot, 1735, 672, 'gnd'); addGND(bMot, 1695, 672);
+
+      addIC(bMot, 1758, 706, 86, 138, 'J4', 'KF301-4P', [{ num: '1', name: 'B-', yOff: 18 }, { num: '2', name: 'B+', yOff: 52 }, { num: '3', name: 'A+', yOff: 86 }, { num: '4', name: 'A-', yOff: 120 }], []);
+      addWire(bMot, [[1668, 698], [1710, 698], [1710, 724], [1740, 724]], 'sig');
+      addWire(bMot, [[1668, 736], [1702, 736], [1702, 758], [1740, 758]], 'sig');
+      addWire(bMot, [[1668, 774], [1702, 774], [1702, 792], [1740, 792]], 'sig');
+      addWire(bMot, [[1668, 812], [1710, 812], [1710, 826], [1740, 826]], 'sig');
+
+      bMot.appendChild(el('circle', { cx: 1906, cy: 775, r: 38, fill: C.icFill, stroke: C.icStroke, 'stroke-width': 2.2, class: 'sch-comp', 'data-ref': 'J4' }));
+      bMot.appendChild(el('text', { x: 1906, y: 770, 'text-anchor': 'middle', fill: C.icStroke, 'font-size': 15, 'font-weight': 800 }, 'M'));
+      bMot.appendChild(el('text', { x: 1906, y: 787, 'text-anchor': 'middle', fill: C.valText, 'font-size': 10.5, 'font-weight': 700 }, '42步进'));
+      bMot.appendChild(el('text', { x: 1906, y: 828, 'text-anchor': 'middle', fill: C.muted, 'font-size': 10.5 }, '17HS4401 (12V/1.5A)'));
+      addWire(bMot, [[1844, 755], [1871, 755]], 'sig'); addWire(bMot, [[1844, 795], [1871, 795]], 'sig');
+
+      addWire(bMot, [[1668, 848], [1720, 848], [1720, 916]], 'pwr'); addVCC(bMot, 1720, 895, '+3.3V'); addWire(bMot, [[1720, 895], [1720, 916]], 'pwr');
+      addCapV(bMot, 1720, 934, 'C27', '100nF'); addWire(bMot, [[1720, 952], [1720, 968]], 'gnd');
+      addWire(bMot, [[1668, 878], [1685, 878], [1685, 968], [1720, 968]], 'gnd'); addGND(bMot, 1685, 968);
+
+      bMot.appendChild(el('line', { x1: 1978, y1: 525, x2: 1978, y2: 1095, stroke: C.blockStroke, 'stroke-width': 1.2, 'stroke-dasharray': '4 4' }));
+      bMot.appendChild(el('text', { x: 2160, y: 542, 'text-anchor': 'middle', fill: C.refText, 'font-size': 12.5, 'font-weight': 700 }, '双行程限位保护电路 (全开 / 全关)'));
+
+      const drawLimitChannel = (yBase, jRef, label, rUp, rSer, cRef, netName) => {
+        addIC(bMot, 1998, yBase, 72, 62, jRef, label, [], [{ num: '1', name: 'SW', yOff: 18 }, { num: '2', name: 'GND', yOff: 46 }]);
+        addWire(bMot, [[2088, yBase + 46], [2104, yBase + 46], [2104, yBase + 85]], 'gnd'); addGND(bMot, 2104, yBase + 85);
+        addWire(bMot, [[2088, yBase + 18], [2150, yBase + 18]], 'sig'); addDot(bMot, 2132, yBase + 18, 'sig');
+        addResV(bMot, 2132, yBase - 14, rUp, '10kΩ', 'right'); addWire(bMot, [[2132, yBase + 10], [2132, yBase + 18]], 'sig');
+        addVCC(bMot, 2132, yBase - 46, '+3.3V'); addWire(bMot, [[2132, yBase - 46], [2132, yBase - 38]], 'pwr');
+        addResH(bMot, 2174, yBase + 18, rSer, '1kΩ'); addWire(bMot, [[2198, yBase + 18], [2236, yBase + 18]], 'sig');
+        addDot(bMot, 2216, yBase + 18, 'sig'); addWire(bMot, [[2216, yBase + 18], [2216, yBase + 42]], 'sig');
+        addCapV(bMot, 2216, yBase + 60, cRef, '100nF'); addWire(bMot, [[2216, yBase + 78], [2216, yBase + 95]], 'gnd'); addGND(bMot, 2216, yBase + 95);
+        addNet(bMot, 2236, yBase + 18, netName, 'right');
+      };
+      drawLimitChannel(640, 'J5', '全开限位', 'R19', 'R20', 'C28', 'LIMIT_OPEN');
+      drawLimitChannel(880, 'J6', '全关限位', 'R21', 'R22', 'C29', 'LIMIT_CLOSE');
+      bMot.appendChild(el('text', { x: 1280, y: 1106, fill: C.muted, 'font-size': 11.5 }, '注: A4988 电流调节公式 I_max = VREF / (8 × R_cs)，建议设1.0A；桌面轻载演示可替换为 ULN2003A + 5V 28BYJ-48 步进电机。'));
+
+      // BLOCK 6: 传感器组
+      const bSen = createBlock('sensors', 38, 1150, 904, 412, '6. 环境多传感器采集模块 (BH1750光照 · DHT11温湿度 · YL-83/LM393雨滴检测)');
+      addIC(bSen, 60, 1292, 92, 146, 'U7', 'BH1750FVI', [], [
+        { num: '1', name: 'VCC', yOff: 22 }, { num: '2', name: 'GND', yOff: 50 },
+        { num: '3', name: 'SCL', yOff: 78 }, { num: '4', name: 'SDA', yOff: 106 }, { num: '5', name: 'ADDR', yOff: 132 }
+      ]);
+      addWire(bSen, [[170, 1314], [198, 1314], [198, 1226]], 'pwr'); addVCC(bSen, 198, 1218, '+3.3V');
+      addWire(bSen, [[198, 1218], [198, 1226]], 'pwr'); addDot(bSen, 198, 1226, 'pwr');
+      addWire(bSen, [[198, 1226], [168, 1226], [168, 1236]], 'pwr'); addCapV(bSen, 168, 1254, 'C30', '100nF', false, 'left');
+      addWire(bSen, [[168, 1272], [168, 1278]], 'gnd'); addGND(bSen, 168, 1278);
+      addWire(bSen, [[170, 1342], [186, 1342], [186, 1460]], 'gnd'); addWire(bSen, [[170, 1424], [186, 1424]], 'gnd');
+      addDot(bSen, 186, 1424, 'gnd'); addGND(bSen, 186, 1460);
+      addWire(bSen, [[170, 1370], [292, 1370]], 'sig'); addWire(bSen, [[170, 1398], [292, 1398]], 'sig');
+      addDot(bSen, 245, 1370, 'sig'); addWire(bSen, [[245, 1370], [245, 1304]], 'sig');
+      addResV(bSen, 245, 1280, 'R23', '4.7k', 'left'); addVCC(bSen, 245, 1244, '+3.3V'); addWire(bSen, [[245, 1244], [245, 1256]], 'pwr');
+      addDot(bSen, 282, 1398, 'sig'); addWire(bSen, [[282, 1398], [282, 1304]], 'sig');
+      addResV(bSen, 282, 1280, 'R24', '4.7k', 'right'); addVCC(bSen, 282, 1244, '+3.3V'); addWire(bSen, [[282, 1244], [282, 1256]], 'pwr');
+      addNet(bSen, 292, 1370, 'BH1750_SCL', 'right'); addNet(bSen, 292, 1398, 'BH1750_SDA', 'right');
+      bSen.appendChild(el('text', { x: 106, y: 1462, 'text-anchor': 'middle', fill: C.muted, 'font-size': 10.5 }, 'I2C Addr: 0x23'));
+
+      bSen.appendChild(el('line', { x1: 392, y1: 1190, x2: 392, y2: 1540, stroke: C.blockStroke, 'stroke-width': 1, 'stroke-dasharray': '4 4' }));
+      addIC(bSen, 408, 1295, 74, 108, 'U8', 'DHT11', [], [{ num: '1', name: 'VCC', yOff: 22 }, { num: '2', name: 'DATA', yOff: 56 }, { num: '4', name: 'GND', yOff: 90 }]);
+      addWire(bSen, [[500, 1317], [538, 1317]], 'pwr'); addVCC(bSen, 514, 1245, '+3.3V');
+      addWire(bSen, [[514, 1245], [514, 1317]], 'pwr'); addDot(bSen, 514, 1317, 'pwr');
+      addCapV(bSen, 538, 1345, 'C31', '100nF'); addWire(bSen, [[538, 1317], [538, 1327]], 'pwr');
+      addWire(bSen, [[538, 1363], [538, 1385]], 'gnd'); addWire(bSen, [[500, 1385], [538, 1385]], 'gnd');
+      addGND(bSen, 518, 1385); addDot(bSen, 518, 1385, 'gnd');
+      addWire(bSen, [[500, 1351], [508, 1351], [508, 1510], [498, 1510]], 'sig'); addNet(bSen, 498, 1510, 'DHT11_DATA', 'left');
+      addDot(bSen, 508, 1510, 'sig'); addWire(bSen, [[508, 1510], [552, 1510], [552, 1492]], 'sig');
+      addResV(bSen, 552, 1468, 'R25', '4.7k', 'right'); addVCC(bSen, 552, 1434, '+3.3V'); addWire(bSen, [[552, 1434], [552, 1444]], 'pwr');
+
+      bSen.appendChild(el('line', { x1: 598, y1: 1190, x2: 598, y2: 1540, stroke: C.blockStroke, 'stroke-width': 1, 'stroke-dasharray': '4 4' }));
+      addIC(bSen, 610, 1315, 62, 66, 'J7', 'YL-83', [], [{ num: '1', name: 'S+', yOff: 18 }, { num: '2', name: 'S-', yOff: 48 }]);
+      addWire(bSen, [[690, 1363], [702, 1363], [702, 1390]], 'gnd'); addGND(bSen, 702, 1390);
+      addWire(bSen, [[690, 1333], [750, 1333], [750, 1348]], 'sig'); addDot(bSen, 712, 1333, 'sig');
+      addResV(bSen, 712, 1286, 'R26', '10kΩ', 'left'); addWire(bSen, [[712, 1310], [712, 1333]], 'sig');
+      addVCC(bSen, 712, 1242, '+3.3V'); addWire(bSen, [[712, 1242], [712, 1262]], 'pwr');
+      addDot(bSen, 730, 1333, 'sig'); addWire(bSen, [[730, 1333], [730, 1445], [708, 1445]], 'sig');
+      addResH(bSen, 684, 1445, 'R27', '1kΩ'); addWire(bSen, [[660, 1445], [648, 1445], [648, 1485]], 'sig');
+      addDot(bSen, 648, 1485, 'sig'); addCapV(bSen, 680, 1503, 'C32', '100nF');
+      addWire(bSen, [[648, 1485], [680, 1485]], 'sig'); addWire(bSen, [[680, 1521], [680, 1530]], 'gnd'); addGND(bSen, 680, 1530);
+      addWire(bSen, [[648, 1485], [622, 1485], [622, 1522], [755, 1522]], 'sig'); addNet(bSen, 755, 1522, 'RAIN_AO', 'right');
+
+      const cmpG = el('g', { class: 'sch-comp', 'data-ref': 'U9' });
+      cmpG.appendChild(el('polygon', { points: '762,1324 762,1408 830,1366', fill: C.icFill, stroke: C.icStroke, 'stroke-width': 2.2 }));
+      cmpG.appendChild(el('text', { x: 770, y: 1352, fill: C.icStroke, 'font-size': 14, 'font-weight': 800 }, '−'));
+      cmpG.appendChild(el('text', { x: 770, y: 1388, fill: C.icStroke, 'font-size': 14, 'font-weight': 800 }, '+'));
+      cmpG.appendChild(el('text', { x: 794, y: 1314, 'text-anchor': 'middle', fill: C.refText, 'font-size': 11.5, 'font-weight': 700 }, 'U9 LM393'));
+      bSen.appendChild(cmpG);
+      addWire(bSen, [[750, 1348], [762, 1348]], 'sig');
+      addResV(bSen, 756, 1462, 'RV1', '10kΩ调', 'right'); addVCC(bSen, 756, 1432, '+3.3V');
+      addWire(bSen, [[756, 1432], [756, 1438]], 'pwr'); addWire(bSen, [[756, 1486], [756, 1492]], 'gnd'); addGND(bSen, 756, 1492);
+      addWire(bSen, [[756, 1462], [744, 1462], [744, 1384], [762, 1384]], 'sig');
+      addWire(bSen, [[830, 1366], [860, 1366]], 'sig'); addDot(bSen, 845, 1366, 'sig');
+      addResV(bSen, 845, 1300, 'R28', '10kΩ', 'right'); addWire(bSen, [[845, 1324], [845, 1366]], 'sig');
+      addVCC(bSen, 845, 1245, '+3.3V'); addWire(bSen, [[845, 1245], [845, 1276]], 'pwr'); addNet(bSen, 860, 1366, 'RAIN_DO', 'right');
+      addWire(bSen, [[845, 1366], [845, 1396]], 'sig'); addResV(bSen, 845, 1420, 'R41', '1kΩ', 'right');
+      addWire(bSen, [[845, 1444], [845, 1464]], 'sig'); addDiode(bSen, 845, 1484, 'down', 'LED4', '雨滴黄', 'led');
+      addWire(bSen, [[845, 1504], [845, 1528]], 'gnd'); addGND(bSen, 845, 1528);
+
+      // BLOCK 7: HMI
+      const bHmi = createBlock('hmi', 962, 1150, 900, 412, '7. 人机交互与报警模块 (0.96" OLED · VS1838B红外 · 蜂鸣器 · 状态灯 · 4按键)');
+      addIC(bHmi, 974, 1295, 78, 122, 'J8', 'OLED 0.96"', [], [{ num: '1', name: 'GND', yOff: 22 }, { num: '2', name: 'VCC', yOff: 50 }, { num: '3', name: 'SCL', yOff: 78 }, { num: '4', name: 'SDA', yOff: 106 }]);
+      addWire(bHmi, [[1070, 1317], [1082, 1317], [1082, 1330]], 'gnd'); addGND(bHmi, 1082, 1330);
+      addWire(bHmi, [[1070, 1345], [1098, 1345], [1098, 1250]], 'pwr'); addVCC(bHmi, 1098, 1250, '+3.3V');
+      addWire(bHmi, [[1070, 1373], [1184, 1373]], 'sig'); addWire(bHmi, [[1070, 1401], [1184, 1401]], 'sig');
+      addDot(bHmi, 1146, 1373, 'sig'); addWire(bHmi, [[1146, 1373], [1146, 1315]], 'sig');
+      addResV(bHmi, 1146, 1291, 'R29', '4.7k', 'left'); addVCC(bHmi, 1146, 1250, '+3.3V'); addWire(bHmi, [[1146, 1250], [1146, 1267]], 'pwr');
+      addDot(bHmi, 1176, 1401, 'sig'); addWire(bHmi, [[1176, 1401], [1176, 1315]], 'sig');
+      addResV(bHmi, 1176, 1291, 'R30', '4.7k', 'right'); addVCC(bHmi, 1176, 1250, '+3.3V'); addWire(bHmi, [[1176, 1250], [1176, 1267]], 'pwr');
+      addNet(bHmi, 1184, 1373, 'OLED_SCL', 'right'); addNet(bHmi, 1184, 1401, 'OLED_SDA', 'right');
+      bHmi.appendChild(el('text', { x: 1013, y: 1445, 'text-anchor': 'middle', fill: C.muted, 'font-size': 10.5 }, 'SSD1306 (0x3C)'));
+
+      bHmi.appendChild(el('line', { x1: 1264, y1: 1190, x2: 1264, y2: 1540, stroke: C.blockStroke, 'stroke-width': 1, 'stroke-dasharray': '4 4' }));
+      addIC(bHmi, 1278, 1256, 76, 92, 'U10', 'VS1838B', [], [{ num: '1', name: 'OUT', yOff: 22 }, { num: '2', name: 'GND', yOff: 48 }, { num: '3', name: 'VCC', yOff: 74 }]);
+      addWire(bHmi, [[1372, 1278], [1402, 1278]], 'sig'); addNet(bHmi, 1402, 1278, 'IR_RX', 'right');
+      addDot(bHmi, 1392, 1278, 'sig'); addResV(bHmi, 1392, 1244, 'R32', '10kΩ', 'right');
+      addWire(bHmi, [[1392, 1268], [1392, 1278]], 'sig'); addVCC(bHmi, 1392, 1212, '+3.3V'); addWire(bHmi, [[1392, 1212], [1392, 1220]], 'pwr');
+      addWire(bHmi, [[1372, 1304], [1386, 1304], [1386, 1366]], 'gnd'); addGND(bHmi, 1386, 1366);
+      addWire(bHmi, [[1372, 1330], [1408, 1330]], 'pwr'); addCapV(bHmi, 1408, 1354, 'C33', '47µF', true);
+      addWire(bHmi, [[1408, 1330], [1408, 1336]], 'pwr'); addWire(bHmi, [[1408, 1372], [1408, 1380]], 'gnd'); addGND(bHmi, 1408, 1380);
+      addDot(bHmi, 1408, 1330, 'pwr'); addResH(bHmi, 1436, 1330, 'R31', '100Ω');
+      addWire(bHmi, [[1460, 1330], [1468, 1330], [1468, 1316]], 'pwr'); addVCC(bHmi, 1468, 1316, '+3.3V');
+
+      const drawLedCol = (lx, rRef, lRef, lText, netName) => {
+        addVCC(bHmi, lx, 1418, '+3.3V'); addWire(bHmi, [[lx, 1418], [lx, 1425]], 'pwr');
+        addResV(bHmi, lx, 1449, rRef, '470Ω', 'right'); addWire(bHmi, [[lx, 1473], [lx, 1482]], 'sig');
+        addDiode(bHmi, lx, 1502, 'down', lRef, lText, 'led');
+        addWire(bHmi, [[lx, 1522], [lx, 1542], [lx + 10, 1542]], 'sig'); addNet(bHmi, lx + 10, 1542, netName, 'right');
+      };
+      drawLedCol(1292, 'R33', 'LED5', 'AUTO绿', 'LED_AUTO');
+      drawLedCol(1396, 'R34', 'LED6', 'WIFI蓝', 'LED_WIFI');
+
+      bHmi.appendChild(el('line', { x1: 1495, y1: 1190, x2: 1495, y2: 1540, stroke: C.blockStroke, 'stroke-width': 1, 'stroke-dasharray': '4 4' }));
+      addVCC(bHmi, 1585, 1235, '+5V'); addWire(bHmi, [[1585, 1235], [1585, 1265]], 'pwr');
+      bHmi.appendChild(el('circle', { cx: 1585, cy: 1295, r: 22, fill: C.icFill, stroke: C.icStroke, 'stroke-width': 2, class: 'sch-comp', 'data-ref': 'BZ1' }));
+      bHmi.appendChild(el('text', { x: 1585, y: 1292, 'text-anchor': 'middle', fill: C.refText, 'font-size': 11, 'font-weight': 700 }, 'BZ1'));
+      bHmi.appendChild(el('text', { x: 1585, y: 1306, 'text-anchor': 'middle', fill: C.valText, 'font-size': 10 }, '5V有源'));
+      addDot(bHmi, 1585, 1258, 'pwr'); addWire(bHmi, [[1585, 1258], [1630, 1258], [1630, 1275]], 'pwr');
+      addDiode(bHmi, 1630, 1295, 'up', 'D5', '1N4148', 'std');
+      addWire(bHmi, [[1630, 1315], [1630, 1340], [1585, 1340]], 'sig'); addDot(bHmi, 1585, 1340, 'sig');
+      addWire(bHmi, [[1585, 1317], [1585, 1388]], 'sig'); addNPN(bHmi, 1577, 1410, 'Q1', 'S8050');
+      addWire(bHmi, [[1585, 1432], [1585, 1465]], 'gnd'); addGND(bHmi, 1585, 1465);
+      addWire(bHmi, [[1559, 1410], [1552, 1410]], 'sig'); addDot(bHmi, 1552, 1410, 'sig');
+      addWire(bHmi, [[1552, 1410], [1552, 1428]], 'sig'); addResV(bHmi, 1552, 1452, 'R36', '10kΩ', 'left');
+      addWire(bHmi, [[1552, 1476], [1552, 1495]], 'gnd'); addGND(bHmi, 1552, 1495);
+      addResH(bHmi, 1528, 1410, 'R35', '1kΩ'); addWire(bHmi, [[1504, 1410], [1502, 1410], [1502, 1530], [1520, 1530]], 'sig');
+      addNet(bHmi, 1520, 1530, 'BUZZER_CTRL', 'right');
+
+      bHmi.appendChild(el('line', { x1: 1684, y1: 1190, x2: 1684, y2: 1540, stroke: C.blockStroke, 'stroke-width': 1, 'stroke-dasharray': '4 4' }));
+      const keys = [
+        { sw:'SW2', r:'R37', c:'C34', net:'KEY_OPEN', lbl:'开', y: 1238 },
+        { sw:'SW3', r:'R38', c:'C35', net:'KEY_CLOSE', lbl:'关', y: 1320 },
+        { sw:'SW4', r:'R39', c:'C36', net:'KEY_MODE', lbl:'模式', y: 1402 },
+        { sw:'SW5', r:'R40', c:'C37', net:'KEY_SET', lbl:'设置', y: 1484 }
+      ];
+      keys.forEach(k => {
+        addVCC(bHmi, 1698, k.y - 22, '+3.3V'); addWire(bHmi, [[1698, k.y - 22], [1698, k.y], [1704, k.y]], 'pwr');
+        addResH(bHmi, 1728, k.y, k.r, '10k'); addWire(bHmi, [[1752, k.y], [1768, k.y]], 'sig');
+        addDot(bHmi, 1760, k.y, 'sig'); addNet(bHmi, 1768, k.y, k.net, 'right');
+        addWire(bHmi, [[1760, k.y], [1760, k.y + 18]], 'sig');
+        bHmi.appendChild(el('rect', { x: 1698, y: k.y + 18, width: 150, height: 22, fill: C.icFill, stroke: C.compStroke, 'stroke-width': 1.4, rx: 3, class: 'sch-comp', 'data-ref': k.sw }));
+        bHmi.appendChild(el('text', { x: 1773, y: k.y + 33, 'text-anchor': 'middle', fill: C.pinText, 'font-size': 10.5, 'font-weight': 700 }, `${k.sw}(${k.lbl}) // ${k.c}(100nF) → GND`));
+      });
+
+      // TITLE BLOCK
+      const tb = el('g', {});
+      tb.appendChild(el('rect', { x: 1882, y: 1150, width: 480, height: 412, fill: C.titleBg, stroke: C.border, 'stroke-width': 2, rx: 4 }));
+      tb.appendChild(el('rect', { x: 1882, y: 1150, width: 480, height: 42, fill: C.blockTitleBg }));
+      tb.appendChild(el('text', { x: 2122, y: 1177, 'text-anchor': 'middle', fill: C.blockTitleText, 'font-size': 15, 'font-weight': 800 }, 'STM32 智能窗帘控制系统 — 硬件电路原理图'));
+      const notes = [
+        ['设计核心', 'STM32F103C8T6 (ARM Cortex-M3, 72MHz, LQFP-48)'],
+        ['供电体系', 'DC 12V/2A → LM2596S-5.0 (+5V) → AMS1117-3.3 (+3.3V)'],
+        ['电机驱动', 'A4988 (1/16静音细分) + 42步进电机 (17HS4401) + 双限位'],
+        ['I2C 地址', 'OLED(I2C1 PB6/7): 0x3C  |  BH1750(I2C2 PB10/11): 0x23'],
+        ['串口分配', 'USART1(PA9/10): CH340C调试 | USART2(PA2/3): ESP-01S'],
+        ['控制模式', '自动(光温雨控) / 手动按键 / 38kHz红外 / Wi-Fi / RTC定时'],
+        ['轻载替代', '桌面模型可将 A4988+42电机 替换为 ULN2003A + 28BYJ-48'],
+        ['设计标准', 'GB/T 4728 电气简图图形符号 · 零浮空引脚 · 全硬件消抖']
+      ];
+      notes.forEach(([k, v], i) => {
+        const y = 1218 + i * 32;
+        tb.appendChild(el('line', { x1: 1882, y1: y + 10, x2: 2362, y2: y + 10, stroke: C.blockStroke, 'stroke-width': 0.8 }));
+        tb.appendChild(el('text', { x: 1896, y: y, fill: C.refText, 'font-size': 11.5, 'font-weight': 700 }, k + ':'));
+        tb.appendChild(el('text', { x: 1966, y: y, fill: C.pinText, 'font-size': 11.5 }, v));
+      });
+      tb.appendChild(el('line', { x1: 1882, y1: 1476, x2: 2362, y2: 1476, stroke: C.border, 'stroke-width': 1.5 }));
+      tb.appendChild(el('line', { x1: 2042, y1: 1476, x2: 2042, y2: 1562, stroke: C.border, 'stroke-width': 1 }));
+      tb.appendChild(el('line', { x1: 2202, y1: 1476, x2: 2202, y2: 1562, stroke: C.border, 'stroke-width': 1 }));
+      tb.appendChild(el('text', { x: 1962, y: 1502, 'text-anchor': 'middle', fill: C.muted, 'font-size': 11 }, '图号 / DWG NO.'));
+      tb.appendChild(el('text', { x: 1962, y: 1532, 'text-anchor': 'middle', fill: C.pinText, 'font-size': 13, 'font-weight': 700, 'font-family': 'ui-monospace, monospace' }, 'SC-STM32-V1.0'));
+      tb.appendChild(el('text', { x: 2122, y: 1502, 'text-anchor': 'middle', fill: C.muted, 'font-size': 11 }, '图幅 / SHEET'));
+      tb.appendChild(el('text', { x: 2122, y: 1532, 'text-anchor': 'middle', fill: C.pinText, 'font-size': 13, 'font-weight': 700 }, 'A2  (1 / 1)'));
+      tb.appendChild(el('text', { x: 2282, y: 1502, 'text-anchor': 'middle', fill: C.muted, 'font-size': 11 }, '日期 / REV'));
+      tb.appendChild(el('text', { x: 2282, y: 1532, 'text-anchor': 'middle', fill: C.pinText, 'font-size': 13, 'font-weight': 700, 'font-family': 'ui-monospace, monospace' }, '2026-12 · Rev1'));
+      vp.appendChild(tb);
+
+      vp.querySelectorAll('.sch-block').forEach(blk => {
+        blk.addEventListener('click', (e) => {
+          const comp = e.target.closest('.sch-comp');
+          if (comp && comp.dataset.ref) {
+            e.stopPropagation();
+            showComponentInspector(comp.dataset.ref, blk.dataset.module);
+          } else {
+            showModuleInspector(blk.dataset.module);
+          }
+        });
+      });
+    }
+
+    // =========================================================================
+    // 3. INSPECTOR
+    // =========================================================================
+    function showModuleInspector(modKey) {
+      const info = MODULE_INFO[modKey] || MODULE_INFO.all;
+      document.getElementById('inspBadge').textContent = info.badge;
+      document.getElementById('inspectorBody').innerHTML = `
+        <div style="margin-bottom:10px;">
+          <div style="font-size:14.5px; font-weight:800; color:var(--fg);">${info.title}</div>
+          <p style="margin:6px 0 0; font-size:12.5px; color:var(--muted);">${info.summary}</p>
+        </div>
+        ${info.specs.map(([k, v]) => `
+          <div class="insp-box">
+            <div class="insp-k">${k}</div>
+            <div class="insp-v">${v}</div>
+          </div>
+        `).join('')}
+        <div class="insp-box highlight">
+          <div class="insp-k" style="color:var(--primary);">工程设计要点</div>
+          <div style="color:var(--fg);">${info.tips}</div>
+        </div>
+      `;
+    }
+
+    function showComponentInspector(ref, modKey) {
+      const cleanRef = ref.replace(/[AB]$/, '');
+      const item = BOM_DATA.find(b => {
+        const tokens = b.ref.split(/[,，\s]+/);
+        if (tokens.includes(ref) || tokens.includes(cleanRef)) return true;
+        for (const t of tokens) {
+          const m = t.match(/^([A-Z]+)(\d+)~([A-Z]*)(\d+)$/);
+          if (m) {
+            const prefix = m[1], s = parseInt(m[2]), e = parseInt(m[4]);
+            const rm = ref.match(/^([A-Z]+)(\d+)$/);
+            if (rm && rm[1] === prefix && parseInt(rm[2]) >= s && parseInt(rm[2]) <= e) return true;
+          }
+        }
+        return false;
+      });
+      if (!item) { showModuleInspector(modKey); return; }
+
+      document.getElementById('inspBadge').textContent = `器件详情 · ${ref}`;
+      document.getElementById('inspectorBody').innerHTML = `
+        <div class="insp-box highlight">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span class="mono" style="font-size:15px; font-weight:800; color:var(--primary);">${ref}</span>
+            <span class="badge">${item.mod}</span>
+          </div>
+          <div style="font-size:14px; font-weight:800; margin-top:4px; color:var(--fg);">${item.name}</div>
+        </div>
+        <div class="insp-box">
+          <div class="insp-v" style="font-size:11.5px;">核心参数与规格配置</div>
+          <div class="mono" style="font-weight:700; color:var(--fg); margin-top:2px;">${item.spec}</div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div class="insp-box" style="margin-bottom:8px;">
+            <div class="insp-v" style="font-size:11.5px;">封装形式</div>
+            <div style="font-weight:700; color:var(--fg); margin-top:2px;">${item.pkg}</div>
+          </div>
+          <div class="insp-box" style="margin-bottom:8px;">
+            <div class="insp-v" style="font-size:11.5px;">本类用量</div>
+            <div style="font-weight:700; color:var(--fg); margin-top:2px;">${item.qty} 颗/套</div>
+          </div>
+        </div>
+        <div class="insp-box">
+          <div class="insp-v" style="font-size:11.5px;">电路作用与选型理由</div>
+          <div style="color:var(--fg); margin-top:3px;">${item.desc}</div>
+        </div>
+        <button id="btnBackMod" class="btn" style="width:100%;">返回当前模块概览</button>
+      `;
+      document.getElementById('btnBackMod').addEventListener('click', () => showModuleInspector(modKey));
+    }
+
+    // =========================================================================
+    // 4. PAN / ZOOM / PINCH-ZOOM / MODULE CAMERA
+    // =========================================================================
+    const schWrap = document.getElementById('schWrap');
+    const schSvg = document.getElementById('schSvg');
+    let cam = { x: 0, y: 0, w: 2400, h: 1600 };
+
+    const FOCUS_BOXES = {
+      all:     { x: 0,    y: 0,    w: 2400, h: 1600 },
+      power:   { x: 20,   y: 20,   w: 1140, h: 465 },
+      usb:     { x: 1145, y: 20,   w: 655,  h: 465 },
+      wifi:    { x: 1785, y: 20,   w: 595,  h: 465 },
+      mcu:     { x: 20,   y: 470,  w: 1240, h: 680 },
+      motor:   { x: 1245, y: 470,  w: 1135, h: 680 },
+      sensors: { x: 20,   y: 1135, w: 940,  h: 445 },
+      hmi:     { x: 945,  y: 1135, w: 935,  h: 445 }
+    };
+
+    function applyCam() {
+      schSvg.setAttribute('viewBox', `${cam.x.toFixed(1)} ${cam.y.toFixed(1)} ${cam.w.toFixed(1)} ${cam.h.toFixed(1)}`);
+      document.getElementById('zoomLabel').textContent = Math.round((2400 / cam.w) * 100) + '%';
+    }
+
+    function zoomAt(factor, clientX, clientY) {
+      const rect = schSvg.getBoundingClientRect();
+      if (!rect.width) return;
+      const relX = (clientX - rect.left) / rect.width;
+      const relY = (clientY - rect.top) / rect.height;
+      const newW = Math.min(2800, Math.max(360, cam.w * factor));
+      const newH = newW * (rect.height / rect.width);
+      cam.x += (cam.w - newW) * relX;
+      cam.y += (cam.h - newH) * relY;
+      cam.w = newW;
+      cam.h = newH;
+      applyCam();
+    }
+
+    schWrap.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      zoomAt(e.deltaY > 0 ? 1.15 : 0.87, e.clientX, e.clientY);
+    }, { passive: false });
+
+    // Multi-pointer support (mouse drag + mobile pinch zoom)
+    const activePtrs = new Map();
+    let dragStart = null;
+    let pinchPrevDist = null;
+
+    schWrap.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.sch-comp') && e.pointerType === 'mouse') return;
+      activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      schWrap.setPointerCapture(e.pointerId);
+      if (activePtrs.size === 1) {
+        dragStart = { cx: e.clientX, cy: e.clientY, x: cam.x, y: cam.y };
+        schWrap.classList.add('dragging');
+      } else if (activePtrs.size === 2) {
+        dragStart = null;
+        const pts = Array.from(activePtrs.values());
+        pinchPrevDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      }
+    });
+    schWrap.addEventListener('pointermove', (e) => {
+      if (!activePtrs.has(e.pointerId)) return;
+      activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (activePtrs.size === 2 && pinchPrevDist) {
+        const pts = Array.from(activePtrs.values());
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (dist > 10) {
+          const midX = (pts[0].x + pts[1].x) / 2;
+          const midY = (pts[0].y + pts[1].y) / 2;
+          zoomAt(pinchPrevDist / dist, midX, midY);
+          pinchPrevDist = dist;
+        }
+      } else if (dragStart) {
+        const rect = schSvg.getBoundingClientRect();
+        const dx = (e.clientX - dragStart.cx) * (cam.w / rect.width);
+        const dy = (e.clientY - dragStart.cy) * (cam.h / rect.height);
+        cam.x = dragStart.x - dx;
+        cam.y = dragStart.y - dy;
+        applyCam();
+      }
+    });
+    const endPtr = (e) => {
+      activePtrs.delete(e.pointerId);
+      if (activePtrs.size < 2) pinchPrevDist = null;
+      if (activePtrs.size === 0) {
+        dragStart = null;
+        schWrap.classList.remove('dragging');
+      }
+    };
+    schWrap.addEventListener('pointerup', endPtr);
+    schWrap.addEventListener('pointercancel', endPtr);
+
+    document.getElementById('btnZoomIn').addEventListener('click', () => {
+      const r = schSvg.getBoundingClientRect();
+      zoomAt(0.8, r.left + r.width / 2, r.top + r.height / 2);
+    });
+    document.getElementById('btnZoomOut').addEventListener('click', () => {
+      const r = schSvg.getBoundingClientRect();
+      zoomAt(1.25, r.left + r.width / 2, r.top + r.height / 2);
+    });
+    document.getElementById('btnZoomReset').addEventListener('click', () => focusModule('all'));
+
+    function focusModule(key) {
+      const box = FOCUS_BOXES[key] || FOCUS_BOXES.all;
+      const rect = schSvg.getBoundingClientRect();
+      const aspect = rect.width > 0 ? rect.height / rect.width : 1600 / 2400;
+      let w = box.w, h = box.h;
+      if (h / w < aspect) h = w * aspect;
+      else w = h / aspect;
+      cam.x = box.x - (w - box.w) / 2;
+      cam.y = box.y - (h - box.h) / 2;
+      cam.w = w;
+      cam.h = h;
+      applyCam();
+      document.querySelectorAll('.focus-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.focus === key);
+      });
+      showModuleInspector(key);
+    }
+
+    document.querySelectorAll('.focus-btn').forEach(btn => {
+      btn.addEventListener('click', () => focusModule(btn.dataset.focus));
+    });
+
+    document.getElementById('btnPaperMode').addEventListener('click', (e) => {
+      isClassicPaper = !isClassicPaper;
+      schWrap.classList.toggle('dark-sheet', !isClassicPaper);
+      e.target.textContent = isClassicPaper ? '经典白底图纸' : '深色护眼图纸';
+      buildSchematic();
+    });
+
+    document.getElementById('btnFullscreen').addEventListener('click', (e) => {
+      const card = document.getElementById('schCard');
+      const isFs = card.classList.toggle('fullscreen');
+      e.target.textContent = isFs ? '退出全屏' : '全屏看图';
+      setTimeout(() => focusModule('all'), 60);
+    });
+
+    // =========================================================================
+    // 5. LQFP-48 PINOUT VISUALIZER & FILTERABLE TABLE
+    // =========================================================================
+    const CAT_COLOR = { pwr:'#dc2626', clk:'#7c3aed', mot:'#ea580c', sen:'#16a34a', com:'#0284c7', hmi:'#ca8a04', nc:'#64748b' };
+
+    function renderPinTable(filter = '', highlightNum = null) {
+      const q = filter.trim().toLowerCase();
+      const rows = PINOUT_DATA.filter(p => !q || [String(p.n), p.pin, p.alt, p.net, p.desc].some(s => s.toLowerCase().includes(q)));
+      document.getElementById('pinTableBody').innerHTML = rows.map(p => `
+        <tr data-pin="${p.n}" class="${highlightNum === p.n ? 'pin-highlight' : ''}">
+          <td class="mono" style="font-weight:700;">${p.n}</td>
+          <td class="mono" style="font-weight:700;">${p.pin}</td>
+          <td class="mono" style="color:var(--muted);">${p.alt}</td>
+          <td><span class="pill" style="background:${CAT_COLOR[p.cat]}">${p.net}</span></td>
+          <td style="color:var(--muted);">${p.desc}</td>
+        </tr>
+      `).join('');
+    }
+
+    function buildPinout() {
+      const svg = document.getElementById('pinoutSvg');
+      svg.innerHTML = '';
+      const cx = 340, cy = 340, sz = 250, half = sz / 2;
+      svg.appendChild(el('rect', { x: cx - half, y: cy - half, width: sz, height: sz, fill: 'var(--surface-2)', stroke: 'var(--fg)', 'stroke-width': 2.5, rx: 10 }));
+      svg.appendChild(el('circle', { cx: cx - half + 20, cy: cy - half + 20, r: 6, fill: 'var(--primary)' }));
+      svg.appendChild(el('text', { x: cx, y: cy - 14, 'text-anchor': 'middle', fill: 'var(--fg)', 'font-size': 16, 'font-weight': 800 }, 'STM32F103C8T6'));
+      svg.appendChild(el('text', { x: cx, y: cy + 8, 'text-anchor': 'middle', fill: 'var(--muted)', 'font-size': 12 }, 'LQFP-48 · ARM Cortex-M3'));
+      svg.appendChild(el('text', { x: cx, y: cy + 28, 'text-anchor': 'middle', fill: 'var(--muted)', 'font-size': 11.5 }, '智能窗帘控制系统引脚图'));
+
+      const pitch = 19, startOff = -((11 * pitch) / 2);
+      PINOUT_DATA.forEach(p => {
+        const col = CAT_COLOR[p.cat];
+        const g = el('g', { style: 'cursor:pointer;' });
+        let px, py;
+        if (p.n <= 12) {
+          px = cx - half; py = cy + startOff + (p.n - 1) * pitch;
+          g.appendChild(el('rect', { x: px - 14, y: py - 5, width: 14, height: 10, fill: col, rx: 1.5 }));
+          g.appendChild(el('text', { x: px + 5, y: py + 3.5, fill: 'var(--muted)', 'font-size': 9.5, 'font-family': 'ui-monospace, monospace' }, p.n));
+          g.appendChild(el('text', { x: px - 18, y: py + 3.5, 'text-anchor': 'end', fill: 'var(--fg)', 'font-size': 10.5, 'font-weight': 600, 'font-family': 'ui-monospace, monospace' }, `${p.net} (${p.pin})`));
+        } else if (p.n <= 24) {
+          px = cx + startOff + (p.n - 13) * pitch; py = cy + half;
+          g.appendChild(el('rect', { x: px - 5, y: py, width: 10, height: 14, fill: col, rx: 1.5 }));
+          g.appendChild(el('text', { x: px, y: py - 5, 'text-anchor': 'middle', fill: 'var(--muted)', 'font-size': 9.5, 'font-family': 'ui-monospace, monospace' }, p.n));
+          g.appendChild(el('text', { x: px + 3.5, y: py + 19, transform: `rotate(90 ${px+3.5} ${py+19})`, fill: 'var(--fg)', 'font-size': 10.5, 'font-weight': 600, 'font-family': 'ui-monospace, monospace' }, `${p.pin} · ${p.net}`));
+        } else if (p.n <= 36) {
+          px = cx + half; py = cy - startOff - (p.n - 25) * pitch;
+          g.appendChild(el('rect', { x: px, y: py - 5, width: 14, height: 10, fill: col, rx: 1.5 }));
+          g.appendChild(el('text', { x: px - 5, y: py + 3.5, 'text-anchor': 'end', fill: 'var(--muted)', 'font-size': 9.5, 'font-family': 'ui-monospace, monospace' }, p.n));
+          g.appendChild(el('text', { x: px + 18, y: py + 3.5, 'text-anchor': 'start', fill: 'var(--fg)', 'font-size': 10.5, 'font-weight': 600, 'font-family': 'ui-monospace, monospace' }, `(${p.pin}) ${p.net}`));
+        } else {
+          px = cx - startOff - (p.n - 37) * pitch; py = cy - half;
+          g.appendChild(el('rect', { x: px - 5, y: py - 14, width: 10, height: 14, fill: col, rx: 1.5 }));
+          g.appendChild(el('text', { x: px, y: py + 12, 'text-anchor': 'middle', fill: 'var(--muted)', 'font-size': 9.5, 'font-family': 'ui-monospace, monospace' }, p.n));
+          g.appendChild(el('text', { x: px + 3.5, y: py - 19, transform: `rotate(-90 ${px+3.5} ${py-19})`, fill: 'var(--fg)', 'font-size': 10.5, 'font-weight': 600, 'font-family': 'ui-monospace, monospace' }, `${p.pin} · ${p.net}`));
+        }
+        g.addEventListener('click', () => {
+          document.getElementById('pinSearch').value = '';
+          renderPinTable('', p.n);
+          const row = document.querySelector(`#pinTableBody tr[data-pin="${p.n}"]`);
+          if (row) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+        svg.appendChild(g);
+      });
+      renderPinTable();
+    }
+
+    document.getElementById('pinSearch').addEventListener('input', (e) => renderPinTable(e.target.value));
+
+    // =========================================================================
+    // 6. BOM TABLE, EXPORTERS, THEME & SHARE
+    // =========================================================================
+    function renderBOM() {
+      const mod = document.getElementById('bomFilterModule').value;
+      const q = document.getElementById('bomSearch').value.trim().toLowerCase();
+      const filtered = BOM_DATA.filter(item => {
+        if (mod !== 'all' && item.mod !== mod) return false;
+        if (!q) return true;
+        return [item.mod, item.ref, item.name, item.spec, item.pkg, item.desc].some(s => s.toLowerCase().includes(q));
+      });
+      const totalQty = filtered.reduce((acc, cur) => acc + cur.qty, 0);
+      document.getElementById('bomCount').textContent = `显示 ${filtered.length} 类器件 · 合计 ${totalQty} 颗/套`;
+      document.getElementById('bomTableBody').innerHTML = filtered.map(item => `
+        <tr>
+          <td style="white-space:nowrap;"><span class="badge">${item.mod}</span></td>
+          <td class="mono" style="font-weight:700; color:var(--primary); white-space:nowrap;">${item.ref}</td>
+          <td style="font-weight:700; white-space:nowrap;">${item.name}</td>
+          <td class="mono">${item.spec}</td>
+          <td class="mono" style="color:var(--muted); white-space:nowrap;">${item.pkg}</td>
+          <td class="mono" style="text-align:center; font-weight:700;">${item.qty}</td>
+          <td style="color:var(--muted);">${item.desc}</td>
+        </tr>
+      `).join('');
+    }
+    document.getElementById('bomFilterModule').addEventListener('change', renderBOM);
+    document.getElementById('bomSearch').addEventListener('input', renderBOM);
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(showToast._tid);
+      showToast._tid = setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    document.getElementById('btnPrintPdf').addEventListener('click', () => {
+      window.print();
+    });
+
+    document.getElementById('btnExportSVG').addEventListener('click', () => {
+      const prevMode = isClassicPaper;
+      if (!isClassicPaper) { isClassicPaper = true; buildSchematic(); }
+      const clone = schSvg.cloneNode(true);
+      clone.setAttribute('viewBox', '0 0 2400 1600');
+      clone.setAttribute('width', '2400');
+      clone.setAttribute('height', '1600');
+      const svgStr = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone);
+      if (!prevMode) { isClassicPaper = false; buildSchematic(); }
+      const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'STM32_Smart_Curtain_Schematic.svg'; a.click();
+      URL.revokeObjectURL(url);
+      showToast('已导出高清矢量原理图 SVG！');
+    });
+
+    document.getElementById('btnExportCSV').addEventListener('click', () => {
+      const header = ['所属模块', '位号', '元件名称与型号', '核心参数与规格配置', '封装', '数量', '电路作用与选型理由'];
+      const rows = BOM_DATA.map(i => [i.mod, i.ref, i.name, i.spec, i.pkg, i.qty, i.desc].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+      const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'STM32_Smart_Curtain_BOM.csv'; a.click();
+      URL.revokeObjectURL(url);
+      showToast('已导出 Excel 兼容 BOM 表格 CSV！');
+    });
+
+    document.getElementById('btnTheme').addEventListener('click', (e) => {
+      const dark = document.documentElement.classList.toggle('dark');
+      e.target.textContent = dark ? '浅色模式' : '深色模式';
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+        ['schematic', 'pinout', 'bom', 'guide'].forEach(t => {
+          document.getElementById('tab-' + t).classList.toggle('hidden', t !== target);
+        });
+      });
+    });
+
+    // Init
+    buildSchematic();
+    buildPinout();
+    renderBOM();
+    focusModule('all');
+    window.addEventListener('resize', () => {
+      if (!document.getElementById('tab-schematic').classList.contains('hidden')) {
+        const activeBtn = document.querySelector('.focus-btn.active');
+        focusModule(activeBtn ? activeBtn.dataset.focus : 'all');
+      }
+    });
+  </script>
+</body>
+</html>
